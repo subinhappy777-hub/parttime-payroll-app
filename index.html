@@ -12,6 +12,7 @@
 .monthnav{justify-content:center;gap:8px}
 .monthnav .iconbtn:hover{color:var(--green)}
 .monthnav .iconbtn:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+#back{border:0;background:transparent;padding:4px 8px;font-size:22px;line-height:1}
 /* Keep controls and content within the available screen width. */
 .shell{width:100%;min-width:0}
 .shell{padding-inline:clamp(20px,5vw,56px)}
@@ -62,6 +63,29 @@ table{min-width:0}
 .photo-upload{position:relative;display:inline-flex;justify-self:start;overflow:hidden}
 .photo-upload input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
 .photo-upload:focus-within{outline:2px solid var(--green)}
+.inventory-updated{font-size:13px;color:var(--muted)}
+.inventory-item{display:grid;grid-template-columns:minmax(0,1fr) max-content 30px;align-items:center;gap:8px}
+.inventory-item-updated{grid-column:1/-1;order:0;color:var(--muted);font-size:12px;white-space:normal}
+.inventory-item .inventory-remove{order:0;margin:0;justify-self:end;width:30px;height:30px;padding:0;border:0;background:transparent;font-size:20px;line-height:1;color:#899389}
+.inventory-item .inventory-remove:hover{color:#a33}
+.inventory-item .item-info{min-width:0}
+.inventory-item .stock-controls{margin:0;flex-wrap:nowrap;justify-self:end;gap:8px}
+.inventory-actions{margin-left:auto;align-self:flex-end;justify-content:flex-end}
+.prepaid-heading-actions{margin-left:auto;align-self:flex-end;justify-content:flex-end}
+.stafflist{grid-template-columns:minmax(0,1fr)}
+.stafflist .staff{width:100%;flex-wrap:nowrap}
+.stafflist .staff .x{margin-left:auto;flex:none}
+.inventory-bulk-delete{color:#ad4949;white-space:nowrap}
+.inventory-bulk-delete:disabled{opacity:.45;cursor:not-allowed}
+.inventory-history{padding:16px 20px}
+.inventory-history summary{cursor:pointer;color:var(--green);font-weight:650}
+.inventory-history-row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
+.inventory-history-row small,.item-info small{color:var(--muted)}
+.stock-update{border:1px solid var(--line);border-radius:9px;background:white;color:var(--green);padding:7px 10px;cursor:pointer;white-space:nowrap}
+.stock-controls .stock-count{width:auto;height:auto;min-width:54px;padding:6px;border:0;background:transparent;color:var(--ink);font-weight:650}
+.stock-controls .stock-status{order:0}
+.stock-controls .stock-status.is-empty{visibility:hidden}
+.shift-band.is-unavailable{background:#fbeaea;color:#a33;text-decoration:line-through}
 .top{flex-wrap:wrap;gap:8px}
 .brand,.top-actions{flex:0 0 auto;width:auto}
 .brand h1,.brand p,.today,.clock-time{white-space:nowrap}
@@ -142,14 +166,19 @@ table{min-width:0}
 <div class="notice-page-head"><h2>공지 목록</h2><button class="back notice-delete" id="deleteCompleted">완료된 공지 일괄 삭제</button></div>
 <section class="notice-list" id="noticeList"></section>
 </main>
-<main class="main" id="detail" hidden><section class="summary"><div class="card metric"><span>선택한 근무자 · 월 급여</span><strong id="personTotal">₩0</strong></div><div class="card metric"><span>전체 근무자 · 월 급여</span><strong class="accent" id="allTotal">₩0</strong></div></section><section class="card"><div class="detail-head"><button class="back" id="back">← 달력으로</button><h2 id="tableTitle">근무 기록</h2><button type="button" class="back" id="printStaff">PDF 출력</button></div><div class="detail-work" id="detailWork"></div><div class="toolbar"><div><p>날짜별 근무 시간을 입력하면 급여가 자동 계산돼요.</p></div><label class="rate">시급 <input id="wage" type="number" min="0" step="100"> 원</label></div><div class="tablewrap"><table><thead><tr><th>날짜</th><th>정규 근무</th><th>추가 근무</th><th>근무 불가 사유</th><th style="text-align:right">예상 급여</th></tr></thead><tbody id="rows"></tbody><tfoot><tr class="totalrow"><td colspan="4">월 합계</td><td class="money" id="monthTotal">₩0</td></tr></tfoot></table></div><div class="help"><span class="lock">🔒 사장님 확인용</span> 입력한 근무 기록은 이 브라우저에 자동 저장됩니다. 근무 불가 사유를 입력하면 해당 날짜 근무 시간은 0시간으로 처리됩니다.</div></section><p class="foot">급여는 시급 × 근무 시간으로 계산한 예상 금액입니다.</p></main>
-<main class="inventory-page" id="staffPanel" hidden><div class="inventory-heading"><div><h2>근무자 관리</h2><p>근무자를 등록하고 근무 기록과 시급을 관리합니다.</p></div></div><section class="card staff-panel"><div class="panel-heading"><h2>근무자 목록</h2></div><div class="stafflist" id="stafflist"></div><button class="add" id="add">＋ 알바생 추가</button></section></main><main class="inventory-page" id="inventoryPage" hidden><div class="inventory-heading"><div><h2>재고 현황</h2><p>상품별 현재 보유 수량과 품절 여부를 관리합니다.</p></div><div class="inventory-actions"><button class="add inventory-add" id="inventoryAdd">＋ 상품 등록</button></div></div><section class="inventory-summary"><div class="card metric"><span>등록 상품</span><strong id="itemCount">0</strong></div><div class="card metric"><span>품절</span><strong id="outCount">0</strong></div></section><section class="card inventory-card"><div class="inventory-list" id="inventoryList"></div></section></main>
-<dialog class="modal" id="inventoryDialog"><form id="inventoryForm"><div class="formhead"><h2>상품 등록</h2></div><div class="formbody"><label class="field">상품명<input name="name" type="text" placeholder="예: 종이컵" maxlength="50" required></label><label class="field">현재 수량<input name="quantity" type="number" min="0" step="1" value="0" required></label></div><div class="formactions"><button type="button" id="cancelInventory">취소</button><button class="savebtn" type="submit">등록하기</button></div></form></dialog>
+<main class="main" id="detail" hidden><section class="summary"><div class="card metric"><span>선택한 근무자 · 월 급여</span><strong id="personTotal">₩0</strong></div><div class="card metric"><span>전체 근무자 · 월 급여</span><strong class="accent" id="allTotal">₩0</strong></div></section><section class="card"><div class="detail-head"><button type="button" class="back" id="back" aria-label="달력으로 돌아가기">←</button><h2 id="tableTitle">근무 기록</h2><button type="button" class="back" id="printStaff">PDF 출력</button></div><div class="detail-work" id="detailWork"></div><div class="toolbar"><div><p>날짜별 근무 시간을 입력하면 급여가 자동 계산돼요.</p></div><label class="rate">시급 <input id="wage" type="number" min="0" step="100"> 원</label></div><div class="tablewrap"><table><thead><tr><th>날짜</th><th>정규 근무</th><th>추가 근무</th><th>근무 불가 사유</th><th style="text-align:right">예상 급여</th></tr></thead><tbody id="rows"></tbody><tfoot><tr class="totalrow"><td colspan="4">월 합계</td><td class="money" id="monthTotal">₩0</td></tr></tfoot></table></div><div class="help"><span class="lock">🔒 사장님 확인용</span> 입력한 근무 기록은 이 브라우저에 자동 저장됩니다. 근무 불가 사유를 입력하면 해당 날짜 근무 시간은 0시간으로 처리됩니다.</div></section><p class="foot">급여는 시급 × 근무 시간으로 계산한 예상 금액입니다.</p></main>
+<main class="inventory-page" id="staffPanel" hidden><div class="inventory-heading"><div><h2>근무자 관리</h2><p>근무자를 등록하고 근무 기록과 시급을 관리합니다.</p></div></div><section class="card staff-panel"><div class="panel-heading"><h2>근무자 목록</h2></div><div class="stafflist" id="stafflist"></div><button class="add" id="add">＋ 알바생 추가</button></section></main><main class="inventory-page" id="inventoryPage" hidden><div class="inventory-heading"><div><h2>재고 현황</h2><p>상품별 현재 보유 수량과 품절 여부를 관리합니다.</p></div><div class="inventory-actions"><button class="add inventory-add" id="inventoryAdd">＋ 상품 등록</button><button type="button" class="back inventory-bulk-delete" id="inventoryDeleteAll">일괄 삭제</button></div></div><section class="inventory-summary"><div class="card metric"><span>등록 상품</span><strong id="itemCount">0</strong></div><div class="card metric"><span>품절</span><strong id="outCount">0</strong></div></section><section class="card inventory-card"><div class="inventory-list" id="inventoryList"></div></section></main>
+<dialog class="modal" id="inventoryUpdateDialog"><form id="inventoryUpdateForm"><div class="formhead"><h2 id="inventoryUpdateTitle">재고 업데이트</h2></div><div class="formbody"><label class="field">확인한 현재 수량<input id="inventoryUpdateQuantity" type="number" min="0" step="1" required></label></div><div class="formactions"><button type="button" id="cancelInventoryUpdate">취소</button><button type="submit" class="savebtn">업데이트 저장</button></div></form></dialog><dialog class="modal" id="inventoryDialog"><form id="inventoryForm"><div class="formhead"><h2>상품 등록</h2></div><div class="formbody"><label class="field">상품명<input name="name" type="text" placeholder="예: 종이컵" maxlength="50" required></label><label class="field">현재 수량<input name="quantity" type="number" min="0" step="1" value="0" required></label></div><div class="formactions"><button type="button" id="cancelInventory">취소</button><button class="savebtn" type="submit">등록하기</button></div></form></dialog>
 <dialog class="modal" id="installHelpDialog"><div class="formhead"><h2>알바 급여 관리 앱 설치</h2></div><div class="formbody" id="installHelpText"></div><div class="formactions"><button type="button" id="closeInstallHelp">확인</button></div></dialog>
 <main class="prepaid-page" id="prepaidPage" hidden><div class="prepaid-heading"><div><h2>선결제 관리</h2><p>업체와 개인의 충전 내역, 사용 금액, 잔액을 관리합니다.</p></div><div class="prepaid-heading-actions"><button class="add prepaid-add" id="prepaidAdd">＋ 고객 등록</button></div></div><section class="prepaid-summary"><div class="card metric"><span>총 선결제 잔액</span><strong id="prepaidTotal">₩0</strong></div><div class="card metric"><span>등록 고객</span><strong id="prepaidCount">0명</strong></div></section><label class="prepaid-search"><span>등록 고객 검색</span><input id="prepaidSearch" type="search" placeholder="업체명 또는 이름 검색" autocomplete="off"></label><section class="prepaid-list" id="prepaidList"></section></main>
 <dialog class="modal" id="prepaidAccountDialog"><form id="prepaidAccountForm"><div class="formhead"><h2>선결제 고객 등록</h2></div><div class="formbody"><label class="field">업체명 또는 이름<input name="name" type="text" maxlength="60" placeholder="예: 가나다 회사 / 홍길동" required></label><label class="field">구분<select name="type" required><option value="company">업체</option><option value="person">개인</option></select></label><label class="field">첫 선결제 금액<input name="amount" type="number" min="0" step="1" value="0" required></label><label class="field">결제일<input name="date" type="date" required></label><label class="field">메모<input name="memo" type="text" maxlength="120" placeholder="선택 입력"></label></div><div class="formactions"><button type="button" id="cancelPrepaidAccount">취소</button><button class="savebtn" type="submit">등록하기</button></div></form></dialog>
 <dialog class="modal" id="prepaidTransactionDialog"><form id="prepaidTransactionForm"><div class="formhead"><h2 id="transactionTitle">충전 기록</h2></div><div class="formbody"><label class="field">금액<input name="amount" type="number" min="1" step="1" required></label><label class="field">날짜<input name="date" type="date" required></label><label class="field">메모<input name="memo" type="text" maxlength="120" placeholder="선택 입력"></label></div><div class="formactions"><button type="button" id="cancelPrepaidTransaction">취소</button><button class="savebtn" type="submit">기록하기</button></div></form></dialog>
-<dialog class="modal" id="shiftDialog"><form id="shiftForm"><div class="formhead"><h2 id="shiftDialogTitle">추가 근무 시간</h2></div><div class="formbody"><div id="shiftStaffRows"></div></div><div class="formactions"><button type="button" id="deleteShift" hidden>추가 근무 삭제</button><button type="button" id="cancelShift">취소</button><button class="savebtn" type="submit">저장하기</button></div></form></dialog><dialog class="modal" id="staffDialog"><form id="staffForm">
+<dialog class="modal" id="attendanceDialog" aria-labelledby="attendanceTitle"><form id="attendanceForm">
+<div class="formhead"><h2 id="attendanceTitle">근무 기록</h2></div>
+<div class="formbody"><p id="attendanceSchedule"></p><label class="field">근무 불가 사유<textarea id="attendanceReason" rows="3" maxlength="100" placeholder="예: 개인 사정, 병가"></textarea></label>
+<button type="button" class="back" id="attendanceExtra">추가 근무 입력</button></div>
+<div class="formactions"><button type="button" id="attendanceClose">닫기</button><button type="button" id="attendanceRestore" hidden>근무 복구</button><button type="submit" class="savebtn">근무 불가 저장</button></div>
+</form></dialog><dialog class="modal" id="shiftDialog"><form id="shiftForm"><div class="formhead"><h2 id="shiftDialogTitle">추가 근무 시간</h2></div><div class="formbody"><div id="shiftStaffRows"></div></div><div class="formactions"><button type="button" id="deleteShift" hidden>추가 근무 삭제</button><button type="button" id="cancelShift">취소</button><button class="savebtn" type="submit">저장하기</button></div></form></dialog><dialog class="modal" id="staffDialog"><form id="staffForm">
 <div class="formhead"><h2>알바생 등록</h2></div>
 <div class="formbody">
 <div class="field"><div class="name-color-heading"><label for="staffName">이름</label><input name="color" id="staffColor" type="color" value="#E98750" aria-label="달력 표시 색상 선택"></div><input id="staffName" name="name" type="text" placeholder="이름을 입력해 주세요" required maxlength="30"></div>
@@ -238,6 +267,23 @@ function openShiftDialog(day,focusStaffId){
  };
  dialog.showModal();startInput.focus()
 }
+function openAttendanceDialog(day,personId){
+ const person=data.staff.find(p=>p.id===personId);if(!person)return;
+ const dateKey=monthPrefix()+'-'+String(day).padStart(2,'0'),weekday=new Date(data.year,data.month,day).getDay();
+ const dialog=document.getElementById('attendanceDialog'),reason=document.getElementById('attendanceReason'),previous=person.unavailable?.[dateKey]||'';
+ document.getElementById('attendanceTitle').textContent=(data.month+1)+'월 '+day+'일 · '+person.name;
+ const shift=person.schedule?.[weekday],hours=scheduledHours(person,dateKey,weekday);
+ document.getElementById('attendanceSchedule').textContent='예정 근무 · '+(shift&&typeof shift==='object'&&!Object.prototype.hasOwnProperty.call(person.days||{},dateKey)?shift.start+' ~ '+shift.end+' · ':'')+durationLabel(hours*60);
+ reason.value=previous;document.getElementById('attendanceRestore').hidden=!previous;
+ document.getElementById('attendanceClose').onclick=()=>dialog.close();
+ document.getElementById('attendanceExtra').onclick=()=>{dialog.close();openShiftDialog(day,person.id)};
+ document.getElementById('attendanceRestore').onclick=()=>{if(person.unavailable)delete person.unavailable[dateKey];save();dialog.close();drawCalendar()};
+ document.getElementById('attendanceForm').onsubmit=event=>{
+  event.preventDefault();const value=reason.value.trim();if(!value){reason.focus();reason.setCustomValidity('근무 불가 사유를 입력해 주세요.');reason.reportValidity();return}
+  if(!person.unavailable)person.unavailable={};person.unavailable[dateKey]=value;save();dialog.close();drawCalendar()
+ };
+ reason.oninput=()=>reason.setCustomValidity('');reason.setCustomValidity('');dialog.showModal()
+}
 function drawCalendar(){
  const cal=document.getElementById('calendar'),legend=document.getElementById('calendarLegend');cal.innerHTML='';legend.innerHTML='';
  weekdays.forEach(day=>{const el=document.createElement('div');el.className='weekday';el.textContent=day;cal.appendChild(el)});
@@ -247,7 +293,14 @@ function drawCalendar(){
  for(let day=1;day<=count;day++){
   const cell=document.createElement('div'),dateKey=`${monthPrefix()}-${String(day).padStart(2,'0')}`,date=new Date(data.year,data.month,day),today=now.getFullYear()===data.year&&now.getMonth()===data.month&&now.getDate()===day;
   cell.className='calday'+(today?' today':'');const label=document.createElement('button');label.type='button';label.className='calday-number';label.textContent=day;label.setAttribute('aria-label',`${data.month+1}월 ${day}일 추가 근무 입력`);label.onclick=()=>openShiftDialog(day);cell.appendChild(label);
-  const shifts=document.createElement('div');shifts.className='day-shifts';data.staff.forEach((person,index)=>{const hours=effectiveHours(person,dateKey,date.getDay());if(hours<=0)return;const band=document.createElement('button');band.type='button';band.className='shift-band';band.style.setProperty('--shift-bg',staffTint(person.color).background);band.style.setProperty('--shift-color',staffTint(person.color).foreground);const time=durationLabel(hours*60);band.textContent=`${person.name} ${time}`;band.title=`${person.name} · ${time} · 눌러서 추가 근무 입력`;band.onclick=()=>openShiftDialog(day,person.id);shifts.appendChild(band)});cell.appendChild(shifts);cal.appendChild(cell)
+  const shifts=document.createElement('div');shifts.className='day-shifts';
+  data.staff.forEach(person=>{
+   const reason=person.unavailable?.[dateKey]||'',hours=effectiveHours(person,dateKey,date.getDay());if(!reason&&hours<=0)return;
+   const band=document.createElement('button');band.type='button';band.className='shift-band'+(reason?' is-unavailable':'');
+   band.style.setProperty('--shift-bg',staffTint(person.color).background);band.style.setProperty('--shift-color',staffTint(person.color).foreground);
+   const label=reason?'근무 불가':durationLabel(hours*60);band.textContent=person.name+' · '+label;
+   band.title=person.name+' · '+(reason||label)+' · 근무 기록 열기';band.onclick=()=>openAttendanceDialog(day,person.id);shifts.appendChild(band)
+  });cell.appendChild(shifts);cal.appendChild(cell)
  }
 }
 const workersView=params.get('workers')==='1';
@@ -299,7 +352,7 @@ document.getElementById('printStaff').onclick=()=>{
 };
 document.getElementById('wage').addEventListener('change',e=>{const person=data.staff.find(x=>x.id===staffId);if(!person)return;person.wage=Math.max(0,Number(e.target.value)||0);save();renderDetail()});
 document.getElementById('back').onclick=()=>location.href=params.get('from')==='workers'?'?workers=1':location.pathname;
-if(params.get('from')==='workers')document.getElementById('back').textContent='← 근무자 관리';
+if(params.get('from')==='workers')document.getElementById('back').setAttribute('aria-label','근무자 관리로 돌아가기');
 document.getElementById('cancelShift').onclick=()=>document.getElementById('shiftDialog').close();
 const staffDialog=document.getElementById('staffDialog'),staffForm=document.getElementById('staffForm'),staffSchedule=document.getElementById('staffSchedule'),staffWeekdays=document.getElementById('staffWeekdays');
 const scheduleEmpty=document.createElement('p');scheduleEmpty.className='schedule-empty';scheduleEmpty.textContent='요일을 선택하면 아래에 시간 입력란이 표시됩니다.';staffSchedule.append(scheduleEmpty);
@@ -342,18 +395,54 @@ let activePrepaidId=null,activePrepaidKind='charge';function openPrepaidTransact
 document.getElementById('prepaidSearch').addEventListener('input',renderPrepaid);const accountDialog=document.getElementById('prepaidAccountDialog');document.getElementById('prepaidNav').onclick=()=>location.href='?prepaid=1';
 document.getElementById('prepaidAdd').onclick=()=>{const form=document.getElementById('prepaidAccountForm');form.reset();form.elements.date.value=localDateValue();accountDialog.showModal()};document.getElementById('cancelPrepaidAccount').onclick=()=>accountDialog.close();document.getElementById('prepaidAccountForm').addEventListener('submit',e=>{e.preventDefault();const form=new FormData(e.currentTarget),name=String(form.get('name')||'').trim(),kind=String(form.get('type')||'company'),amount=Math.max(0,Number(form.get('amount'))||0),date=String(form.get('date')||localDateValue()),memo=String(form.get('memo')||'').trim();if(!name)return;const account={id:Date.now(),name,type:kind,balance:amount,transactions:[]};if(amount>0)account.transactions.push({id:Date.now(),kind:'charge',amount,date,memo});data.prepaid.push(account);save();accountDialog.close();renderPrepaid()});
 const transactionDialog=document.getElementById('prepaidTransactionDialog');document.getElementById('cancelPrepaidTransaction').onclick=()=>transactionDialog.close();document.getElementById('prepaidTransactionForm').addEventListener('submit',e=>{e.preventDefault();const form=new FormData(e.currentTarget),amount=Math.floor(Number(form.get('amount'))||0),date=String(form.get('date')||localDateValue()),memo=String(form.get('memo')||'').trim(),account=data.prepaid.find(x=>x.id===activePrepaidId);if(!account||amount<=0)return;if(activePrepaidKind==='use'&&amount>account.balance){alert('사용 금액이 현재 잔액보다 큽니다.');return}account.balance+=activePrepaidKind==='charge'?amount:-amount;account.transactions.push({id:Date.now(),kind:activePrepaidKind,amount,date,memo});save();transactionDialog.close();renderPrepaid()});
-function renderInventory(){
- const list=document.getElementById('inventoryList');list.innerHTML='';let out=0;
- data.inventory.forEach(item=>{const quantity=Number(item.quantity)||0,status=quantity<=0?'품절':'정상';if(quantity<=0)out++;
-  const row=document.createElement('div');row.className='inventory-item';const info=document.createElement('div');info.className='item-info';const name=document.createElement('b');name.textContent=item.name;info.append(name);
-  const badge=document.createElement('span');badge.className='stock-status'+(quantity<=0?' out':'');badge.textContent=status;
-  const controls=document.createElement('div');controls.className='stock-controls';const minus=document.createElement('button');minus.type='button';minus.textContent='−';minus.setAttribute('aria-label',item.name+' 수량 감소');minus.disabled=quantity<=0;const count=document.createElement('strong');count.textContent=quantity.toLocaleString()+'개';const plus=document.createElement('button');plus.type='button';plus.textContent='＋';plus.setAttribute('aria-label',item.name+' 수량 증가');minus.onclick=()=>{item.quantity=Math.max(0,Number(item.quantity)-1);save();renderInventory()};plus.onclick=()=>{item.quantity=Number(item.quantity)+1;save();renderInventory()};controls.append(minus,count,plus);
-  const remove=document.createElement('button');remove.type='button';remove.className='item-delete';remove.textContent='삭제';remove.setAttribute('aria-label',item.name+' 삭제');remove.onclick=()=>{if(!confirm(item.name+' 상품을 삭제할까요?'))return;data.inventory=data.inventory.filter(x=>x.id!==item.id);save();renderInventory()};row.append(info,badge,controls,remove);list.appendChild(row)
- });
- document.getElementById('itemCount').textContent=data.inventory.length+'개';document.getElementById('outCount').textContent=out+'개';if(!data.inventory.length){const empty=document.createElement('div');empty.className='inventory-empty';empty.textContent='등록된 상품이 없습니다. 상품을 추가해 재고를 관리해 보세요.';list.appendChild(empty)}
+if(!Array.isArray(data.inventoryHistory))data.inventoryHistory=[];
+function inventoryDate(timestamp){
+ return Number.isFinite(timestamp)?new Intl.DateTimeFormat('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'long',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(new Date(timestamp)):'기록 없음'
 }
+function recordInventory(item,previous,kind='update'){
+ const at=Date.now();item.updatedAt=at;data.inventoryUpdatedAt=at;
+ data.inventoryHistory.push({id:at+'-'+Math.random().toString(36).slice(2),itemId:item.id,name:item.name,previous,quantity:kind==='delete'?null:item.quantity,kind,at})
+}
+function updateInventoryQuantity(item,quantity){
+ const previous=Number(item.quantity)||0;item.quantity=Math.max(0,Math.floor(Number(quantity)||0));recordInventory(item,previous);save();renderInventory()
+}
+function renderInventory(){
+ const list=document.getElementById('inventoryList');list.replaceChildren();let out=0;
+ document.getElementById('inventoryDeleteAll').disabled=!data.inventory.length;
+ data.inventory.forEach(item=>{
+  const quantity=Number(item.quantity)||0,status=quantity<=0?'품절':'정상';if(quantity<=0)out++;
+  const row=document.createElement('div');row.className='inventory-item';const info=document.createElement('div');info.className='item-info';
+  const name=document.createElement('b');name.textContent=item.name;const updated=document.createElement('small');updated.className='inventory-item-updated';updated.textContent='마지막 확인 · '+inventoryDate(item.updatedAt);info.append(name);
+  const badge=document.createElement('span');badge.className='stock-status out';badge.textContent='품절';
+  const controls=document.createElement('div');controls.className='stock-controls';
+  const minus=document.createElement('button');minus.type='button';minus.textContent='−';minus.disabled=quantity<=0;minus.setAttribute('aria-label',item.name+' 수량 감소');minus.onclick=()=>updateInventoryQuantity(item,quantity-1);
+  const count=document.createElement('button');count.type='button';count.className='stock-count';count.textContent=quantity.toLocaleString()+'개';count.title='수량 수정';count.setAttribute('aria-label',item.name+' 수량 수정');count.onclick=()=>openInventoryUpdate(item);
+  const plus=document.createElement('button');plus.type='button';plus.textContent='＋';plus.setAttribute('aria-label',item.name+' 수량 증가');plus.onclick=()=>updateInventoryQuantity(item,quantity+1);
+  badge.classList.toggle('is-empty',quantity!==0);badge.setAttribute('aria-hidden',String(quantity!==0));
+  controls.append(minus,count,plus,badge);
+  const remove=document.createElement('button');remove.type='button';remove.className='item-delete inventory-remove';remove.textContent='×';remove.title='삭제';remove.setAttribute('aria-label',item.name+' 삭제');remove.onclick=()=>{if(!confirm(item.name+' 상품을 삭제할까요?'))return;recordInventory(item,quantity,'delete');data.inventory=data.inventory.filter(x=>x.id!==item.id);save();renderInventory()};
+  row.append(info,controls,remove,updated);list.append(row)
+ });
+ document.getElementById('itemCount').textContent=data.inventory.length+'개';document.getElementById('outCount').textContent=out+'개';
+ if(!data.inventory.length){const empty=document.createElement('div');empty.className='inventory-empty';empty.textContent='등록된 상품이 없습니다. 상품을 추가해 재고를 관리해 보세요.';list.append(empty)}
+}
+let updatingInventoryId=null;
+function openInventoryUpdate(item){
+ updatingInventoryId=item.id;document.getElementById('inventoryUpdateTitle').textContent=item.name+' 재고 업데이트';
+ document.getElementById('inventoryUpdateQuantity').value=item.quantity;document.getElementById('inventoryUpdateDialog').showModal()
+}
+document.getElementById('cancelInventoryUpdate').onclick=()=>document.getElementById('inventoryUpdateDialog').close();
+document.getElementById('inventoryUpdateForm').onsubmit=event=>{
+ event.preventDefault();const item=data.inventory.find(x=>x.id===updatingInventoryId);if(!item)return;
+ updateInventoryQuantity(item,document.getElementById('inventoryUpdateQuantity').value);document.getElementById('inventoryUpdateDialog').close()
+};
+document.getElementById('inventoryDeleteAll').onclick=()=>{
+ if(!data.inventory.length||!confirm('등록된 상품 '+data.inventory.length+'개를 모두 삭제할까요?'))return;
+ data.inventory.forEach(item=>recordInventory(item,Number(item.quantity)||0,'delete'));
+ data.inventory=[];save();renderInventory()
+};
 document.getElementById('inventoryNav').onclick=()=>location.href='?inventory=1';
-const inventoryDialog=document.getElementById('inventoryDialog');document.getElementById('inventoryAdd').onclick=()=>{document.getElementById('inventoryForm').reset();inventoryDialog.showModal()};document.getElementById('cancelInventory').onclick=()=>inventoryDialog.close();document.getElementById('inventoryForm').addEventListener('submit',e=>{e.preventDefault();const form=new FormData(e.currentTarget),name=String(form.get('name')||'').trim();if(!name)return;data.inventory.push({id:Date.now(),name,quantity:Math.max(0,Number(form.get('quantity'))||0),});save();inventoryDialog.close();renderInventory()});
+const inventoryDialog=document.getElementById('inventoryDialog');document.getElementById('inventoryAdd').onclick=()=>{document.getElementById('inventoryForm').reset();inventoryDialog.showModal()};document.getElementById('cancelInventory').onclick=()=>inventoryDialog.close();document.getElementById('inventoryForm').addEventListener('submit',e=>{e.preventDefault();const form=new FormData(e.currentTarget),name=String(form.get('name')||'').trim();if(!name)return;const item={id:Date.now(),name,quantity:Math.max(0,Math.floor(Number(form.get('quantity'))||0))};data.inventory.push(item);recordInventory(item,null,'add');save();inventoryDialog.close();renderInventory()});
 document.getElementById('prev').onclick=()=>{data.month--;if(data.month<0){data.month=11;data.year--}save();renderHome()};document.getElementById('next').onclick=()=>{data.month++;if(data.month>11){data.month=0;data.year++}save();renderHome()};
 function updateClock(){const now=new Date();document.getElementById('today').textContent=new Intl.DateTimeFormat('ko-KR',{dateStyle:'full'}).format(now);const time=document.getElementById('clockTime');time.textContent=new Intl.DateTimeFormat('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(now);time.dateTime=now.toISOString()}
 const noticesView=params.get('notices')==='1',noticeInput=document.getElementById('noticeInput'),noticeTitle=document.getElementById('noticeTitle');

@@ -1,5 +1,15 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#426b51"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icons/icon.svg"><title>알바 급여 관리</title>
+<script>
+// 관리 페이지는 로그인한 브라우저 세션에서만 엽니다.
+(()=>{
+ const p=new URLSearchParams(location.search);
+ if(!['staff','workers','notices'].some(k=>p.has(k)))return;
+ let authorized=false;
+ try{const c=JSON.parse(localStorage.getItem('parttime-admin-credential-v1')||'null');authorized=!!c?.hash&&sessionStorage.getItem('parttime-admin-session-v1')===c.hash}catch{}
+ if(!authorized)location.replace('./index.html?login=1');
+})();
+</script>
 <style>
 :root{--ink:#20251f;--muted:#788078;--line:#e8ece7;--green:#426b51;--mint:#eaf2eb;--paper:#fff;--bg:#f5f7f4;--orange:#f2a66a}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,Pretendard,"Noto Sans KR",system-ui,sans-serif}.shell{max-width:1160px;margin:0 auto;padding:34px 28px 60px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:30px}.top-actions{display:flex;align-items:center;gap:15px}.inventory-page{display:grid;gap:18px}.inventory-heading{display:flex;align-items:center;justify-content:space-between;gap:16px}.inventory-heading h2{font-size:22px;margin:0}.inventory-heading p{margin:6px 0 0;color:var(--muted);font-size:13px}.inventory-actions{display:flex;align-items:center;gap:10px;flex-wrap:nowrap}.inventory-actions .back,.inventory-actions .inventory-add{white-space:nowrap;flex-shrink:0}.inventory-add{width:auto;margin:0;padding:10px 14px}.inventory-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.inventory-summary .metric strong{font-size:24px}.inventory-card{padding:8px 22px}.inventory-list{display:grid}.inventory-item{display:flex;align-items:center;gap:18px;padding:16px 4px;border-bottom:1px solid var(--line)}.inventory-item:last-child{border-bottom:0}.item-info{flex:1;min-width:130px}.item-info b{display:block;font-size:14px}.item-info small{display:block;margin-top:5px;color:var(--muted);font-size:11px}.stock-status{border-radius:20px;padding:6px 9px;font-size:11px;font-weight:650;background:var(--mint);color:var(--green);white-space:nowrap}.stock-status.low{background:#fff3e5;color:#a9651e}.stock-status.out{background:#fbeaea;color:#ad4949}.stock-controls{display:flex;align-items:center;gap:12px}.stock-controls strong{min-width:70px;text-align:center;font-size:14px}.stock-controls button,.item-delete{border:1px solid var(--line);background:white;border-radius:9px;width:34px;height:34px;cursor:pointer;color:#536056}.item-delete{width:auto;padding:0 10px;color:#899389}.stock-controls button:hover,.item-delete:hover{background:#f7faf7}.inventory-empty{padding:45px 15px;text-align:center;color:var(--muted);font-size:13px}.brand{display:flex;gap:12px;align-items:center}.logo{height:42px;width:42px;border-radius:14px;background:var(--green);color:white;display:grid;place-items:center;font-size:21px}.brand h1{font-size:19px;margin:0 0 3px}.brand p{margin:0;color:var(--muted);font-size:12px}.today{font-size:13px;color:var(--muted)}.layout{display:grid;grid-template-columns:minmax(350px,1.1fr) minmax(280px,.9fr);gap:22px;align-items:start}.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:0 5px 22px #20382108}.label{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--muted);margin:0 0 14px}.monthnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:19px}.monthnav strong{font-size:18px}.iconbtn{border:1px solid var(--line);background:white;width:36px;height:36px;border-radius:11px;cursor:pointer;color:#526254;font-size:18px}.calendar-card,.staff-panel{padding:22px}.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.weekday{text-align:center;color:var(--muted);font-size:11px;padding:8px 0}.calday{min-height:78px;border:1px solid #eef1ed;background:#fff;border-radius:10px;text-align:left;padding:5px;color:var(--ink);font-size:12px;overflow:hidden}.calday.blank{border-color:transparent;background:transparent}.calday.today{border-color:var(--green);background:var(--mint)}.calday-number{border:0;background:transparent;padding:1px 3px;color:inherit;cursor:pointer;font:inherit}.calday-number:hover{text-decoration:underline}.day-shifts{display:grid;gap:3px;margin-top:4px}.shift-band{display:block;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;border:0;border-radius:4px;padding:2px 4px;background:var(--shift-bg);color:var(--shift-color);font-size:10px;line-height:1.3;cursor:pointer}.shift-band:hover{filter:brightness(.96)}.legend-dot{width:7px;height:7px;border-radius:50%;background:var(--dot-color);display:inline-block;flex:none}.calendar-legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:15px}.legend-item{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)}.panel-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.panel-heading h2{font-size:16px;margin:0}.stafflist{display:grid;gap:8px}.staff{border:1px solid transparent;background:#fff;border-radius:12px;padding:11px 12px;display:flex;align-items:center;gap:10px;text-align:left;cursor:pointer;color:inherit}.staff:hover{background:#f7faf7}.staff-select{border:0;background:transparent;display:flex;align-items:center;gap:10px;flex:1;min-width:0;padding:0;text-align:left;color:inherit;cursor:pointer}.staff-select:focus-visible{outline:2px solid #7b9b82;outline-offset:3px;border-radius:6px}.staff .x{border:0;background:transparent;cursor:pointer;font:inherit;font-size:20px;line-height:1;padding:7px;color:#899389}.staff .x:hover{color:#a33}.avatar{width:36px;height:36px;border-radius:12px;background:var(--staff-bg);color:var(--staff-color);display:grid;place-items:center;font-weight:700;font-size:12px}.staffinfo{flex:1}.staffinfo b{display:block;font-size:13px}.staffinfo small{color:var(--muted);font-size:11px}.x{color:#adb5ad;font-size:16px;padding:4px}.add{border:1px dashed #cfd8cf;background:#fbfcfb;width:100%;padding:11px;border-radius:12px;color:var(--green);font-weight:650;cursor:pointer;margin-top:12px}.add:hover{background:var(--mint)}.main{min-width:0}.summary{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}.metric{padding:18px 20px}.metric span{color:var(--muted);font-size:12px}.metric strong{display:block;margin-top:8px;font-size:25px;letter-spacing:-.04em}.metric .accent{color:var(--green)}.toolbar{display:flex;justify-content:space-between;align-items:center;padding:19px 22px;border-bottom:1px solid var(--line)}.toolbar h2{font-size:17px;margin:0}.toolbar p{font-size:12px;color:var(--muted);margin:5px 0 0}.rate{font-size:12px;color:var(--muted)}.rate input{width:105px;padding:8px 9px;border:1px solid var(--line);border-radius:9px;margin-left:6px;font:inherit;color:var(--ink)}.tablewrap{overflow-x:auto;padding:0 18px 8px}table{border-collapse:collapse;width:100%;min-width:610px}th{font-size:11px;color:var(--muted);font-weight:600;text-align:left;padding:14px 10px;border-bottom:1px solid var(--line)}td{padding:9px 10px;border-bottom:1px solid #f0f2ef;font-size:13px}td:first-child{font-weight:650;width:95px}.day{color:var(--muted);font-weight:400;margin-left:4px;font-size:11px}.hours{width:92px;padding:8px 9px;border:1px solid var(--line);border-radius:8px;font:inherit;text-align:right}.hours:focus,.rate input:focus{outline:2px solid #c7dccb;border-color:var(--green)}.money{text-align:right;font-weight:650}.totalrow td{border:0;padding-top:16px;padding-bottom:17px}.absence-reason{width:100%;min-width:170px;padding:8px 9px;border:1px solid var(--line);border-radius:8px;font:inherit;color:var(--ink)}.absence-reason::placeholder{color:#a2aaa2}.absence-reason:focus{outline:2px solid #c7dccb;border-color:var(--green)}.totalrow td:last-child{font-size:16px;color:var(--green)}.help{padding:0 22px 20px;color:var(--muted);font-size:11px}.lock{display:inline-flex;align-items:center;gap:6px;color:var(--green);font-size:11px;background:var(--mint);border-radius:20px;padding:7px 10px}.foot{font-size:11px;color:#909890;text-align:center;margin-top:20px}.modal{width:min(460px,calc(100% - 28px));border:1px solid var(--line);border-radius:18px;padding:0;box-shadow:0 24px 70px #19251d30}.modal::backdrop{background:#17211a66;backdrop-filter:blur(2px)}.formhead{padding:20px 22px;border-bottom:1px solid var(--line)}.formhead h2{font-size:18px;margin:0}.formbody{padding:20px 22px;display:grid;gap:15px}.field{display:grid;gap:7px;font-size:12px;font-weight:650;color:#536056}.field input,.field select{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:9px;font:inherit;color:var(--ink);background:white}.weekday-options{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.weekday-options label{display:grid;place-items:center;gap:6px;border:1px solid var(--line);border-radius:9px;padding:8px 2px;font-size:11px;color:var(--muted)}.weekday-options input{width:14px;height:14px;padding:0;border:0;accent-color:var(--green)}.formactions{display:flex;justify-content:flex-end;gap:8px;padding:0 22px 20px}.formactions button{padding:10px 14px;border-radius:9px;border:1px solid var(--line);background:white;cursor:pointer}.formactions .savebtn{background:var(--green);border-color:var(--green);color:white;font-weight:650}.detail-head{display:flex;align-items:center;gap:12px;padding:17px 22px;border-bottom:1px solid var(--line)}.detail-head h2{font-size:17px;margin:0}.back{border:1px solid var(--line);background:white;padding:8px 11px;border-radius:9px;cursor:pointer;color:var(--green);font-weight:600}button,input{font-family:inherit}[hidden]{display:none!important}@media(max-width:760px){.top{flex-wrap:wrap}.top-actions{width:100%;justify-content:flex-start;gap:8px}.top-actions .back{white-space:nowrap;flex:1}.shell{padding:22px 15px 40px}.top{margin-bottom:20px}.today{display:none}.inventory-heading{align-items:flex-start;flex-direction:column}.inventory-actions{width:100%;justify-content:space-between;flex-wrap:nowrap}.inventory-summary{gap:8px}.inventory-summary .metric{padding:13px}.inventory-summary .metric strong{font-size:19px}.inventory-card{padding:5px 14px}.inventory-item{gap:8px;flex-wrap:wrap}.item-info{min-width:calc(100% - 125px)}.stock-status{order:2}.stock-controls{margin-left:auto}.item-delete{order:3}.layout{grid-template-columns:1fr;gap:15px}.calendar-card,.staff-panel{padding:17px}.stafflist{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}.staff{padding:9px}.summary{gap:9px}.metric{padding:15px}.metric strong{font-size:21px}.toolbar{align-items:flex-start;gap:12px;padding:17px;flex-direction:column}.help{padding:0 17px 17px}.calday{min-height:48px;padding:5px}}
 .prepaid-page{display:grid;gap:18px}.prepaid-heading{display:flex;align-items:center;justify-content:space-between;gap:16px}.prepaid-heading h2{font-size:22px;margin:0}.prepaid-heading p{margin:6px 0 0;color:var(--muted);font-size:13px}.prepaid-heading-actions{display:flex;align-items:center;gap:10px;flex:none}.prepaid-heading-actions .back{white-space:nowrap;flex:none}.prepaid-add{width:auto;margin:0;padding:10px 14px;white-space:nowrap;flex:none}.prepaid-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.prepaid-search{display:grid;gap:7px;color:var(--muted);font-size:12px;font-weight:650}.prepaid-search input{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-weight:400}.prepaid-search input:focus{outline:2px solid #c7dccb;border-color:var(--green)}.prepaid-list{display:grid;gap:12px}.prepaid-card{padding:18px 20px}.prepaid-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.prepaid-name{display:flex;align-items:center;gap:9px;min-width:0}.prepaid-name b{font-size:15px;overflow-wrap:anywhere}.prepaid-type{font-size:11px;padding:5px 8px;border-radius:20px;background:var(--mint);color:var(--green);white-space:nowrap}.prepaid-balance{text-align:right;white-space:nowrap}.prepaid-balance small{display:block;color:var(--muted);font-size:11px}.prepaid-balance strong{display:block;margin-top:4px;font-size:20px;color:var(--green)}.prepaid-actions{display:flex;gap:8px;margin-top:15px}.prepaid-actions button{padding:8px 12px;border:1px solid var(--line);background:#fff;border-radius:9px;color:var(--green);font:inherit;font-size:12px;font-weight:650;white-space:nowrap;cursor:pointer}.prepaid-actions button:hover{background:var(--mint)}.prepaid-history{margin-top:13px;border-top:1px solid var(--line);padding-top:11px}.prepaid-history summary{font-size:12px;color:var(--muted);cursor:pointer}.transaction-list{display:grid;gap:8px;margin-top:11px}.transaction-row{display:grid;grid-template-columns:minmax(85px,auto) minmax(80px,1fr) auto;align-items:start;gap:10px;font-size:12px}.transaction-row small{color:var(--muted)}.transaction-row b.charge{color:var(--green)}.transaction-row b.use{color:#a9651e}.transaction-memo{grid-column:2/-1;color:var(--muted);overflow-wrap:anywhere}.prepaid-empty{padding:42px 18px;text-align:center;color:var(--muted);background:#fff;border:1px dashed #dce3dc;border-radius:16px;font-size:13px}
@@ -135,16 +145,308 @@ table{min-width:0}
  .calday{padding:3px}
  .shift-band{padding:2px;font-size:10px}
 }
-</style></head><body><div class="shell">
-<header class="top"><div class="brand"><a class="logo" href="./index.html" aria-label="메인 화면으로" title="메인 화면으로" style="text-decoration:none">₩</a><div><h1>알바 급여 관리</h1><p>매장 관리 대시보드</p></div></div><div class="top-actions"><div class="clock-block"><div class="today" id="today"></div><time class="clock-time" id="clockTime"></time></div></div></header>
+@font-face{
+ font-family:Cafe24Ssurround;
+ src:url('./fonts/Cafe24Ssurround-v2.0.woff2') format('woff2');
+ font-style:normal;font-weight:400;font-display:swap
+}
+body,button,input,textarea,select{font-family:Cafe24Ssurround,system-ui,sans-serif!important}
+/* Store dashboard */
+:root{
+ --ink:#17234b;--muted:#626d87;--line:#dbe0ef;--green:#344A9A;
+ --mint:#fff0ac;--paper:#fffef7;--bg:#fafaf0;--orange:#ffb300;
+ --blue:#344A9A;--yellow:#ffb300;--soda:#5166A3;--caramel:#936900;--honey:#ffe266
+}
+body{background:var(--bg);color:var(--ink)}
+.shell{
+ width:100%;max-width:1600px;min-height:100vh;margin:0 auto;padding:14px 24px;
+ display:grid;grid-template-columns:200px minmax(0,1fr);grid-template-rows:auto 1fr;
+ gap:14px 22px;align-items:start
+}
+.shell > .top{grid-column:2;grid-row:1;margin:0;padding:0 0 12px;border-bottom:1px solid var(--line)}
+.shell > main,.shell > .dashboard{grid-column:2;grid-row:2;min-width:0;align-self:start}
+.shell > .dashboard-nav{
+ grid-column:1;grid-row:1 / 3;position:sticky;top:14px;align-self:start;
+ min-height:calc(100dvh - 28px);display:flex;flex-direction:column;gap:8px;
+ padding:18px 12px;background:var(--blue);border:0;border-radius:22px;color:var(--paper)
+}
+.nav-heading{display:grid;gap:4px;padding:4px 10px 20px;border-bottom:1px solid #ffffff36;margin-bottom:8px}
+.nav-kicker,.section-kicker{font-size:10px;letter-spacing:.12em;font-weight:800}
+.nav-kicker{color:var(--honey)}
+.nav-heading strong{font-size:20px;letter-spacing:-.04em}
+.dashboard-nav .nav-home,.dashboard-nav button{
+ display:flex;align-items:center;justify-content:flex-start;gap:10px;
+ width:100%;padding:12px 11px;border:1px solid transparent;border-radius:12px;
+ background:transparent;color:#fffef7;font:inherit;font-size:14px;font-weight:650;
+ text-decoration:none;white-space:nowrap;cursor:pointer;text-align:left
+}
+.dashboard-nav .nav-home span,.dashboard-nav button span{margin-left:auto;opacity:.75}
+.nav-icon{width:19px;height:19px;flex:none}
+.dashboard-nav .nav-home:hover,.dashboard-nav button:hover{background:#ffffff20}
+.dashboard-nav [aria-current=page]{background:var(--yellow)!important;color:var(--blue)!important}
+ .dashboard-nav .install-nav{margin-top:auto;border-color:#ffffff45;background:transparent}
+.brand .logo{background:var(--yellow);color:var(--blue);border-radius:15px;font-weight:800;overflow:hidden;flex-shrink:0}
+.brand .logo img{width:120%;height:120%;object-fit:contain;display:block;pointer-events:none}
+.brand h1{color:var(--blue);font-size:21px;letter-spacing:-.045em}
+.brand p,.today{color:var(--muted)}
+.clock-time{color:var(--blue);font-weight:800}
+.dashboard-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(210px,25%);gap:16px;align-items:start}
+.dashboard-content,.dashboard-aside{display:grid;gap:16px;min-width:0}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:0 3px 12px #344A9A0a}
+.calendar-card,.staff-panel{padding:20px}
+.calendar-card{border-top:5px solid var(--yellow)}
+.section-kicker{color:var(--caramel);margin:0 0 5px}
+.dashboard-title,.dashboard-widget h2{color:var(--blue);letter-spacing:-.045em;margin:0}
+.dashboard-title{font-size:22px;margin-bottom:12px}
+.monthnav{background:#e8ecf7;border-radius:12px;padding:4px;margin-bottom:14px;gap:8px;justify-content:center}
+.monthnav{display:grid;grid-template-columns:32px max-content 32px;justify-content:center;align-items:center}
+.monthnav strong{text-align:center}
+.monthnav strong{color:var(--blue);font-size:17px}
+.monthnav .iconbtn{color:var(--blue);width:32px;height:32px}
+.calendar-grid{gap:4px}
+.weekday{color:var(--blue);font-weight:700}
+.calday{border-color:var(--line);background:#fff;min-height:76px}
+.calday.today{border-color:var(--yellow);background:#fff3bd}
+.calday-number{font-weight:700;color:var(--blue)}
+.calday.blank{background:transparent;border-color:transparent}
+.dashboard-widget{padding:17px;display:grid;gap:10px}
+.dashboard{display:grid;gap:16px}
+.dashboard > .dashboard-widget{grid-template-columns:minmax(0,1fr) auto;gap:5px 14px}
+.dashboard > .dashboard-widget .section-kicker,.dashboard > .dashboard-widget h2,.dashboard > .dashboard-widget .notice-text{grid-column:1}
+.dashboard > .dashboard-widget .notice-edit{grid-column:2;grid-row:1 / 3;align-self:center;justify-self:end}
+.dashboard-widget h2{font-size:17px}
+.dashboard-widget .notice-edit{justify-self:start;color:var(--blue);padding:0}
+.dashboard-widget .notice-text{color:var(--muted)}
+.today-workers{display:grid;gap:8px}
+.today-worker{display:flex;align-items:center;gap:8px;background:#e8ecf7;border-radius:10px;padding:9px;color:var(--ink);font-size:12px}
+.today-worker small{display:block;color:var(--muted)}
+.today-worker-dot{width:10px;height:10px;border-radius:50%;flex:none}
+.dashboard-empty{font-size:12px;color:var(--muted)}
+.add,.back,.iconbtn,.stock-controls button,.item-delete,.notice-pin{border-color:var(--line);color:var(--blue);background:var(--paper)}
+.add,.inventory-add,.prepaid-add{background:#fff2b7;border-color:var(--yellow);color:var(--blue)}
+.savebtn,.notice-primary,.formactions .savebtn{background:var(--blue)!important;border-color:var(--blue)!important;color:white!important}
+.metric strong,.metric .accent,.prepaid-balance strong{color:var(--blue)}
+.metric{border-top:3px solid var(--yellow)}
+.stock-status,.prepaid-type,.lock{background:#e8ecf7;color:var(--blue)}
+.stock-status.out,.notice-delete,.inventory-bulk-delete{color:#9c370f}
+.stock-status.out{background:#ffe8bd}
+.notice-item.done{background:#f0f0e8}
+.field input,.field select,.field textarea,.prepaid-search input,.hours,.absence-reason{border-color:var(--line)}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--soda);outline-offset:2px}
+@media(max-width:1100px){
+ .shell{grid-template-columns:175px minmax(0,1fr);gap:18px}
+}
+@media(max-width:920px){
+ .dashboard-layout{grid-template-columns:minmax(0,1fr)}
+ .dashboard-aside{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ .shell{padding:10px 12px 16px}
+ .shell{display:block;padding:14px 16px 36px;min-height:100vh}
+ .shell > .top{margin-bottom:14px;padding:4px 0 12px}
+ .shell > .dashboard-nav{
+  position:static;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:6px;padding:10px;border-radius:16px;margin-bottom:16px
+ }
+ .nav-heading{grid-column:1/-1;padding:2px 4px 8px;margin:0;display:flex;align-items:center;gap:8px}
+ .nav-heading strong{font-size:15px}.nav-kicker{font-size:9px}
+ .dashboard-nav .nav-home,.dashboard-nav button{padding:9px 5px;justify-content:center;font-size:12px;border-radius:9px}
+ .nav-icon{width:15px;height:15px}
+ .dashboard-nav .nav-home span,.dashboard-nav button span{display:none}
+ .dashboard-nav .install-nav{margin:0}
+ .dashboard-aside{grid-template-columns:minmax(0,1fr)}
+ .calendar-card,.staff-panel{padding:12px}
+ .calday{min-height:50px}
+}
+@media print{
+ .shell{display:none!important}
+}
+.calendar-grid{align-items:start}
+.calendar-grid .calday{
+ width:100%;min-width:0;min-height:0;height:auto;aspect-ratio:1 / 1;
+ display:flex;flex-direction:column;align-items:stretch;overflow:hidden
+}
+.calendar-grid .calday-number{align-self:flex-start;flex:none}
+.calendar-grid .day-shifts{min-height:0;overflow-y:auto;overflow-x:hidden}
+.dashboard-widget{border-top:5px solid var(--yellow);padding:20px}
+.dashboard-widget h2{color:var(--blue);font-size:22px;letter-spacing:-.045em}
+.shell .card{
+ border:1px solid var(--line);border-top:4px solid var(--yellow);
+ border-radius:18px;background:var(--paper);box-shadow:0 3px 12px #344A9A0a
+}
+.shell .card h2,.shell .card h3,.shell .metric strong,.shell .prepaid-balance strong{
+ color:var(--blue)
+}
+.shell .metric span{color:var(--muted)}
+/* 근무 카드의 최소 너비를 확보해 이름과 시각이 세로로 줄바꿈되지 않도록 합니다. */
+.dashboard-aside .dashboard-widget{min-width:0}
+.dashboard-aside .dashboard-widget h2{white-space:nowrap}
+.today-worker > div{min-width:0;flex:1;overflow-wrap:anywhere}
+.today-worker small{white-space:nowrap}
+@media(min-width:921px) and (min-height:500px){
+ .dashboard-layout > .dashboard-content{flex-shrink:1}
+ .dashboard-layout > .dashboard-aside{flex:1 0 200px;min-width:200px;max-width:300px}
+}
+@media(min-width:761px) and (max-width:920px) and (min-height:500px){
+ .dashboard > .dashboard-layout{display:grid;height:auto;container-type:normal;grid-template-columns:minmax(0,1fr)}
+ .dashboard-layout > .dashboard-content{min-width:0}
+ .dashboard-layout > .dashboard-aside{grid-template-columns:minmax(0,1fr)}
+}
+@media(min-width:761px) and (min-height:500px){
+ .shell:has(> .dashboard:not([hidden])){
+  height:100dvh;min-height:0;padding:14px 24px;
+  grid-template-rows:auto minmax(0,1fr);gap:14px 22px
+ }
+ .shell:has(> .dashboard:not([hidden])) > .dashboard-nav{
+  position:static;min-height:0;height:100%
+ }
+ .shell:has(> .dashboard:not([hidden])) > .top{padding:0 0 12px}
+ .shell > .dashboard{
+  min-height:0;height:100%;align-self:stretch;grid-template-rows:auto minmax(0,1fr);gap:14px
+ }
+ .dashboard > .dashboard-layout{
+  display:flex;gap:16px;min-height:0;height:100%;container-type:size
+ }
+ .dashboard-layout > .dashboard-content{
+  flex:0 0 min(70%,calc((100cqh - 185px) / var(--weeks,6) * 7 + 64px));
+  min-width:0;align-self:start
+ }
+ .dashboard-layout > .dashboard-aside{flex:1;min-width:0;align-self:start}
+}
+@media(max-width:760px){
+ .shell:has(> .dashboard:not([hidden])){padding:10px 12px 16px}
+ .dashboard{gap:10px}
+ .dashboard-widget,.calendar-card{padding:12px}
+ .dashboard-widget h2{font-size:18px}
+ .dashboard-layout,.dashboard-aside{gap:10px}
+ .dashboard-aside{grid-template-columns:minmax(0,1fr)}
+}
+.inventory-select-all,.inventory-select-label{display:flex;align-items:center;gap:9px}
+.inventory-select-all{padding:12px 4px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted);cursor:pointer}
+.inventory-select-label{cursor:pointer}
+.inventory-select-all input,.inventory-select-label input{width:17px;height:17px;accent-color:var(--blue);flex:none;cursor:pointer}
+.admin-login{width:min(450px,calc(100% - 28px));max-height:calc(100% - 28px);padding:0;border:0;border-radius:18px;background:var(--paper);color:var(--ink)}
+.admin-login::backdrop{background:#17211a66;backdrop-filter:blur(2px)}
+.admin-login:not([open]){display:none!important}
+.admin-login-card{width:min(100%,410px);padding:26px;display:grid;gap:16px}
+.admin-login .admin-login-card{width:100%;border:0;border-radius:0;box-shadow:none;background:transparent}
+.admin-login-card h1,.admin-login-card p{margin:0}
+.admin-login-card h1{color:var(--blue);font-size:23px}
+.admin-login-card p{color:var(--muted);font-size:13px;line-height:1.6}
+.admin-login-card form{display:grid;gap:14px}
+.admin-login-card input{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;font:inherit}
+.admin-login-card button{padding:12px;border-radius:10px;border:0;cursor:pointer;font:inherit}
+#adminForgotPassword{justify-self:start;text-align:left;padding:4px 0;background:transparent;color:#73777f;font-size:12px;font-weight:400}
+.admin-login-error{color:#a33333!important}
+.admin-login-card [hidden]{display:none!important}
+.admin-settings-menu,#adminNewFields{display:grid;gap:10px}
+.admin-settings-menu button{text-align:left}
+ .dashboard-nav .admin-auth,.dashboard-nav .install-nav{margin:0;border:1px solid transparent;background:transparent}
+.admin-auth[hidden]{display:none!important}
+html:not(.admin-signed-in) .prepaid-delete{display:none!important}
+</style><style>
+.inventory-date-filter{display:flex;align-items:end;flex-wrap:wrap;gap:12px;padding:16px 20px;border:1px solid var(--line);border-radius:16px;background:var(--paper)}
+.inventory-date-filter label{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted)}
+.inventory-date-filter input[type=date]{font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--paper)}
+#inventoryFilterCount{font-size:12px;color:var(--muted);margin-left:auto}
+</style><style>
+.prepaid-search-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,220px) auto;gap:12px;align-items:end}
+.prepaid-search-filters .back{min-height:40px;white-space:nowrap}
+#prepaidDateReset{width:40px;height:40px;padding:0;display:grid;place-items:center;color:var(--muted);border-radius:10px}
+@media(max-width:600px){.prepaid-search-filters{grid-template-columns:minmax(0,1fr) auto}.prepaid-search-filters .prepaid-search:first-child{grid-column:1/-1}}
+</style><style>
+@media(min-width:921px) and (min-height:500px){
+ .dashboard-layout > .dashboard-aside{flex:1 0 200px;min-width:200px;max-width:300px}
+}
+@media(min-width:761px) and (max-width:920px) and (min-height:500px){
+ .dashboard > .dashboard-layout{display:grid;height:auto;container-type:normal;grid-template-columns:minmax(0,1fr)}
+ .dashboard-layout > .dashboard-aside{grid-template-columns:minmax(0,1fr)}
+}
+</style></head><body>
+<dialog class="admin-login" id="adminLogin" aria-labelledby="adminLoginTitle">
+ <div class="card admin-login-card">
+  <div class="logo" aria-hidden="true">₩</div>
+  <h1 id="adminLoginTitle">관리자 로그인</h1>
+  <p id="adminLoginHelp"></p>
+  <form id="adminLoginForm">
+   <label class="field">비밀번호<input id="adminPassword" type="password" required minlength="8" autocomplete="current-password"></label>
+   <label class="field" id="adminConfirmField" hidden>비밀번호 확인<input id="adminConfirm" type="password" minlength="8" autocomplete="new-password"></label>
+   <p class="admin-login-error" id="adminLoginError" role="alert" hidden></p>
+   <button class="back" id="adminForgotPassword" type="button" hidden>비밀번호를 잊으셨나요?</button>
+   <div class="notice-form-actions"><button class="back" id="adminCancel" type="button">닫기</button><button class="savebtn" id="adminSubmit" type="submit">로그인</button></div>
+  </form>
+  <form id="adminRecoveryForm" hidden>
+   <p>관리자 설정에서 발급한 복구 코드를 입력해 주세요.</p>
+   <label class="field">복구 코드<input id="adminRecoveryCode" autocomplete="off" required></label>
+   <label class="field">새 비밀번호<input id="adminRecoveryPassword" type="password" minlength="8" autocomplete="new-password" required></label>
+   <label class="field">새 비밀번호 확인<input id="adminRecoveryConfirm" type="password" minlength="8" autocomplete="new-password" required></label>
+   <p class="admin-login-error" id="adminRecoveryError" role="alert" hidden></p>
+   <div class="notice-form-actions"><button class="back" id="adminRecoveryBack" type="button">로그인으로</button><button class="savebtn" type="submit">재설정하기</button></div>
+  </form>
+  <section id="adminNewRecoveryPanel" hidden>
+   <p>복구 코드를 안전한 곳에 별도로 보관해 주세요. 비밀번호를 잊으면 이 코드로 재설정할 수 있습니다.</p>
+   <output id="adminNewRecoveryValue" style="display:block;overflow-wrap:anywhere;font-weight:600;margin:12px 0"></output>
+   <div class="notice-form-actions">
+    <button type="button" class="back" id="adminSaveRecovery">텍스트 파일로 저장</button>
+    <button type="button" class="savebtn" id="adminRecoveryAcknowledged">보관했습니다</button>
+   </div>
+  </section>
+ </div>
+</dialog>
+<dialog class="admin-login" id="adminSettings" aria-labelledby="adminSettingsTitle">
+ <div class="card admin-login-card">
+  <h1 id="adminSettingsTitle">관리자 설정</h1>
+  <div id="adminSettingsMenu" class="admin-settings-menu">
+   <button type="button" class="back" id="adminVerifyPassword">비밀번호 확인</button>
+   <button type="button" class="back" id="adminChangePassword">비밀번호 재설정</button>
+   <button type="button" class="back" id="adminIssueRecovery">복구 코드 발급</button>
+   <button type="button" class="back notice-delete" id="adminDeletePassword">비밀번호 삭제</button>
+   <button type="button" class="back" id="adminLogout">로그아웃</button>
+  </div>
+  <form id="adminSettingsForm" hidden>
+   <p id="adminSettingsHelp"></p>
+   <label class="field">현재 비밀번호<input id="adminCurrentPassword" type="password" autocomplete="current-password" required></label>
+   <div id="adminNewFields">
+    <label class="field">새 비밀번호<input id="adminNewPassword" type="password" minlength="8" autocomplete="new-password"></label>
+    <label class="field">새 비밀번호 확인<input id="adminNewConfirm" type="password" minlength="8" autocomplete="new-password"></label>
+   </div>
+   <p class="admin-login-error" id="adminSettingsError" role="alert" hidden></p>
+   <div class="notice-form-actions"><button type="button" class="back" id="adminSettingsBack">취소</button><button type="submit" class="savebtn" id="adminSettingsSubmit">저장</button></div>
+  </form>
+  <div id="adminRecoveryDisplay" hidden><p>복구 코드를 안전한 곳에 보관하세요. 이 화면을 닫으면 다시 볼 수 없습니다.</p><output id="adminRecoveryValue" style="overflow-wrap:anywhere;font-weight:bold"></output></div>
+  <button type="button" class="back" id="adminSettingsClose">닫기</button>
+ </div>
+</dialog>
+<div class="shell">
+<header class="top"><div class="brand"><a class="logo" href="./index.html" aria-label="메인 화면으로" title="메인 화면으로" style="text-decoration:none"><img src="./icons/maltese-mascot.png" alt="" aria-hidden="true"></a><div><h1>알바 급여 관리</h1><p>매장 관리 대시보드</p></div></div><div class="top-actions"><div class="clock-block"><div class="today" id="today"></div><time class="clock-time" id="clockTime"></time></div></div></header>
+<nav class="dashboard-nav" aria-label="관리 메뉴">
+ <div class="nav-heading"><strong>관리 메뉴</strong></div>
+ 
+ 
+ <button id="cautionNav"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.5 20h19L12 3zm0 6v5m0 3h.01"/></svg>주의사항 <span>›</span></button>
+ <button id="inventoryNav"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3 7 9-4 9 4v10l-9 4-9-4V7zm0 0 9 4 9-4m-9 4v10"/></svg>재고 현황 <span>›</span></button>
+ <button id="prepaidNav"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18m-14 5h4"/></svg>선결제 관리 <span>›</span></button>
+ <button id="staffNav"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m1-15a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v1"/></svg>근무자 관리 <span>›</span></button>
+ <button type="button" class="admin-auth" id="adminLoginButton"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>관리자 로그인</button>
+ <button type="button" class="admin-auth" id="adminSettingsButton" hidden><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="m10 3-.6 2.3-2 .9-2.1-1.1-2 3.5 1.8 1.6-.2 2.2-1.6 1.7 2 3.5 2.3-.7 1.8 1.3.6 2.3h4l.6-2.3 1.8-1.3 2.3.7 2-3.5-1.6-1.7-.2-2.2 1.8-1.6-2-3.5-2.1 1.1-2-.9L14 3z"/></svg>관리자 설정 <span aria-hidden="true">›</span></button>
+ <button class="install-nav" id="installApp"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg>앱 설치</button>
+</nav>
 <section id="home" class="dashboard">
-<section class="card notice-bar"><strong>공지사항</strong><div class="notice-text" id="noticeText"></div><button class="notice-edit" id="editNotice">공지 관리 ›</button></section>
-<div class="dashboard-layout"><div class="dashboard-content"><section class="card calendar-card"><p class="label">월간 달력</p><div class="monthnav"><button class="iconbtn" id="prev" aria-label="이전 달">‹</button><strong id="month"></strong><button class="iconbtn" id="next" aria-label="다음 달">›</button></div><div class="calendar-grid" id="calendar"></div><div class="calendar-legend" id="calendarLegend"></div></section>
-</div>
-<nav class="card dashboard-nav" aria-label="관리 메뉴"><p class="label">관리 메뉴</p><button id="cautionNav">주의사항 <span>›</span></button><button id="inventoryNav">재고 현황 <span>›</span></button><button id="prepaidNav">선결제 관리 <span>›</span></button><button id="staffNav">근무자 관리 <span>›</span></button><button class="install-nav" id="installApp">앱 설치 <span>↓</span></button></nav></div></section>
-<main class="notice-page" id="cautionPage" hidden>
+<section class="card dashboard-widget" aria-label="공지사항"><h2>공지사항</h2><div class="notice-text" id="noticeText"></div><button type="button" class="notice-edit" id="editNotice" aria-label="공지사항 관리" title="공지사항 관리">›</button></section>
+ <div class="dashboard-layout">
+  <div class="dashboard-content">
+   <section class="card calendar-card">
+    <div class="monthnav"><button class="iconbtn" id="prev" aria-label="이전 달">‹</button><strong id="month"></strong><button class="iconbtn" id="next" aria-label="다음 달">›</button></div>
+    <div class="calendar-grid" id="calendar"></div><div class="calendar-legend" id="calendarLegend"></div>
+   </section>
+  </div>
+  <aside class="dashboard-aside">
+   
+   <section class="card dashboard-widget"><h2>오늘의 근무</h2><div id="todayWorkers" class="today-workers"></div></section>
+  </aside>
+ </div>
+</section><main class="notice-page" id="cautionPage" hidden>
  <div class="notice-page-head"><div><h2>주의사항</h2><p>매장 주의사항을 작성하고 확인 여부를 기록합니다.</p></div></div>
- <div class="notice-page-head"><h2>주의사항 목록</h2></div>
  <section class="notice-list" id="cautionList"></section>
  <section class="card notice-compose"><h3 id="cautionFormTitle">주의사항 작성</h3>
   <form id="cautionForm"><label class="field">제목<input id="cautionTitle" maxlength="80" required placeholder="주의사항 제목"></label>
@@ -167,18 +469,18 @@ table{min-width:0}
 <section class="notice-list" id="noticeList"></section>
 </main>
 <main class="main" id="detail" hidden><section class="summary"><div class="card metric"><span>선택한 근무자 · 월 급여</span><strong id="personTotal">₩0</strong></div><div class="card metric"><span>전체 근무자 · 월 급여</span><strong class="accent" id="allTotal">₩0</strong></div></section><section class="card"><div class="detail-head"><button type="button" class="back" id="back" aria-label="달력으로 돌아가기">←</button><h2 id="tableTitle">근무 기록</h2><button type="button" class="back" id="printStaff">PDF 출력</button></div><div class="detail-work" id="detailWork"></div><div class="toolbar"><div><p>날짜별 근무 시간을 입력하면 급여가 자동 계산돼요.</p></div><label class="rate">시급 <input id="wage" type="number" min="0" step="100"> 원</label></div><div class="tablewrap"><table><thead><tr><th>날짜</th><th>정규 근무</th><th>추가 근무</th><th>근무 불가 사유</th><th style="text-align:right">예상 급여</th></tr></thead><tbody id="rows"></tbody><tfoot><tr class="totalrow"><td colspan="4">월 합계</td><td class="money" id="monthTotal">₩0</td></tr></tfoot></table></div><div class="help"><span class="lock">🔒 사장님 확인용</span> 입력한 근무 기록은 이 브라우저에 자동 저장됩니다. 근무 불가 사유를 입력하면 해당 날짜 근무 시간은 0시간으로 처리됩니다.</div></section><p class="foot">급여는 시급 × 근무 시간으로 계산한 예상 금액입니다.</p></main>
-<main class="inventory-page" id="staffPanel" hidden><div class="inventory-heading"><div><h2>근무자 관리</h2><p>근무자를 등록하고 근무 기록과 시급을 관리합니다.</p></div></div><section class="card staff-panel"><div class="panel-heading"><h2>근무자 목록</h2></div><div class="stafflist" id="stafflist"></div><button class="add" id="add">＋ 알바생 추가</button></section></main><main class="inventory-page" id="inventoryPage" hidden><div class="inventory-heading"><div><h2>재고 현황</h2><p>상품별 현재 보유 수량과 품절 여부를 관리합니다.</p></div><div class="inventory-actions"><button class="add inventory-add" id="inventoryAdd">＋ 상품 등록</button><button type="button" class="back inventory-bulk-delete" id="inventoryDeleteAll">일괄 삭제</button></div></div><section class="inventory-summary"><div class="card metric"><span>등록 상품</span><strong id="itemCount">0</strong></div><div class="card metric"><span>품절</span><strong id="outCount">0</strong></div></section><section class="card inventory-card"><div class="inventory-list" id="inventoryList"></div></section></main>
+<main class="inventory-page" id="staffPanel" hidden><div class="inventory-heading"><div><h2>근무자 관리</h2><p>근무자를 등록하고 근무 기록과 시급을 관리합니다.</p></div></div><section class="card staff-panel"><div class="panel-heading"><h2>근무자 목록</h2></div><div class="stafflist" id="stafflist"></div><button class="add" id="add">＋ 알바생 추가</button></section></main><main class="inventory-page" id="inventoryPage" hidden><div class="inventory-heading"><div><h2>재고 현황</h2><p>상품별 현재 보유 수량과 품절 여부를 관리합니다.</p></div><div class="inventory-actions"><button class="add inventory-add" id="inventoryAdd">＋ 상품 등록</button><button type="button" class="back inventory-bulk-delete" id="inventoryDeleteSelected" disabled>선택 삭제</button></div></div><section class="inventory-summary"><div class="card metric"><span>등록 상품</span><strong id="itemCount">0</strong></div><div class="card metric"><span>품절</span><strong id="outCount">0</strong></div></section><section class="inventory-date-filter" aria-label="마지막 업데이트 날짜 필터"><label>마지막 업데이트 날짜 <input type="date" id="inventoryFilterDate"></label><button type="button" class="back" id="inventoryDateReset">초기화</button><span id="inventoryFilterCount" aria-live="polite"></span></section><section class="card inventory-card"><label class="inventory-select-all"><input type="checkbox" id="inventorySelectAll"> 전체 선택</label><div class="inventory-list" id="inventoryList"></div></section></main>
 <dialog class="modal" id="inventoryUpdateDialog"><form id="inventoryUpdateForm"><div class="formhead"><h2 id="inventoryUpdateTitle">재고 업데이트</h2></div><div class="formbody"><label class="field">확인한 현재 수량<input id="inventoryUpdateQuantity" type="number" min="0" step="1" required></label></div><div class="formactions"><button type="button" id="cancelInventoryUpdate">취소</button><button type="submit" class="savebtn">업데이트 저장</button></div></form></dialog><dialog class="modal" id="inventoryDialog"><form id="inventoryForm"><div class="formhead"><h2>상품 등록</h2></div><div class="formbody"><label class="field">상품명<input name="name" type="text" placeholder="예: 종이컵" maxlength="50" required></label><label class="field">현재 수량<input name="quantity" type="number" min="0" step="1" value="0" required></label></div><div class="formactions"><button type="button" id="cancelInventory">취소</button><button class="savebtn" type="submit">등록하기</button></div></form></dialog>
 <dialog class="modal" id="installHelpDialog"><div class="formhead"><h2>알바 급여 관리 앱 설치</h2></div><div class="formbody" id="installHelpText"></div><div class="formactions"><button type="button" id="closeInstallHelp">확인</button></div></dialog>
-<main class="prepaid-page" id="prepaidPage" hidden><div class="prepaid-heading"><div><h2>선결제 관리</h2><p>업체와 개인의 충전 내역, 사용 금액, 잔액을 관리합니다.</p></div><div class="prepaid-heading-actions"><button class="add prepaid-add" id="prepaidAdd">＋ 고객 등록</button></div></div><section class="prepaid-summary"><div class="card metric"><span>총 선결제 잔액</span><strong id="prepaidTotal">₩0</strong></div><div class="card metric"><span>등록 고객</span><strong id="prepaidCount">0명</strong></div></section><label class="prepaid-search"><span>등록 고객 검색</span><input id="prepaidSearch" type="search" placeholder="업체명 또는 이름 검색" autocomplete="off"></label><section class="prepaid-list" id="prepaidList"></section></main>
+<main class="prepaid-page" id="prepaidPage" hidden><div class="prepaid-heading"><div><h2>선결제 관리</h2><p>업체와 개인의 충전 내역, 사용 금액, 잔액을 관리합니다.</p></div><div class="prepaid-heading-actions"><button class="add prepaid-add" id="prepaidAdd">＋ 고객 등록</button></div></div><section class="prepaid-summary"><div class="card metric"><span>총 선결제 잔액</span><strong id="prepaidTotal">₩0</strong></div><div class="card metric"><span>등록 고객</span><strong id="prepaidCount">0명</strong></div></section><section class="prepaid-search-filters" aria-label="선결제 검색"><label class="prepaid-search"><span>등록 고객 검색</span><input id="prepaidSearch" type="search" placeholder="업체명 또는 이름 검색" autocomplete="off"></label><label class="prepaid-search"><span>등록·거래 날짜</span><input id="prepaidSearchDate" type="date"></label><button type="button" class="back" id="prepaidDateReset" aria-label="날짜 초기화" title="날짜 초기화"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5"/></svg></button></section><section class="prepaid-list" id="prepaidList"></section></main>
 <dialog class="modal" id="prepaidAccountDialog"><form id="prepaidAccountForm"><div class="formhead"><h2>선결제 고객 등록</h2></div><div class="formbody"><label class="field">업체명 또는 이름<input name="name" type="text" maxlength="60" placeholder="예: 가나다 회사 / 홍길동" required></label><label class="field">구분<select name="type" required><option value="company">업체</option><option value="person">개인</option></select></label><label class="field">첫 선결제 금액<input name="amount" type="number" min="0" step="1" value="0" required></label><label class="field">결제일<input name="date" type="date" required></label><label class="field">메모<input name="memo" type="text" maxlength="120" placeholder="선택 입력"></label></div><div class="formactions"><button type="button" id="cancelPrepaidAccount">취소</button><button class="savebtn" type="submit">등록하기</button></div></form></dialog>
 <dialog class="modal" id="prepaidTransactionDialog"><form id="prepaidTransactionForm"><div class="formhead"><h2 id="transactionTitle">충전 기록</h2></div><div class="formbody"><label class="field">금액<input name="amount" type="number" min="1" step="1" required></label><label class="field">날짜<input name="date" type="date" required></label><label class="field">메모<input name="memo" type="text" maxlength="120" placeholder="선택 입력"></label></div><div class="formactions"><button type="button" id="cancelPrepaidTransaction">취소</button><button class="savebtn" type="submit">기록하기</button></div></form></dialog>
 <dialog class="modal" id="attendanceDialog" aria-labelledby="attendanceTitle"><form id="attendanceForm">
 <div class="formhead"><h2 id="attendanceTitle">근무 기록</h2></div>
 <div class="formbody"><p id="attendanceSchedule"></p><label class="field">근무 불가 사유<textarea id="attendanceReason" rows="3" maxlength="100" placeholder="예: 개인 사정, 병가"></textarea></label>
 <button type="button" class="back" id="attendanceExtra">추가 근무 입력</button></div>
-<div class="formactions"><button type="button" id="attendanceClose">닫기</button><button type="button" id="attendanceRestore" hidden>근무 복구</button><button type="submit" class="savebtn">근무 불가 저장</button></div>
-</form></dialog><dialog class="modal" id="shiftDialog"><form id="shiftForm"><div class="formhead"><h2 id="shiftDialogTitle">추가 근무 시간</h2></div><div class="formbody"><div id="shiftStaffRows"></div></div><div class="formactions"><button type="button" id="deleteShift" hidden>추가 근무 삭제</button><button type="button" id="cancelShift">취소</button><button class="savebtn" type="submit">저장하기</button></div></form></dialog><dialog class="modal" id="staffDialog"><form id="staffForm">
+ <div class="formactions"><button type="button" id="attendanceClose">닫기</button><button type="button" id="attendanceRestore" hidden>근무 복구</button><button type="submit" class="savebtn">저장</button></div>
+</form></dialog><dialog class="modal" id="shiftDialog"><form id="shiftForm"><div class="formhead"><h2 id="shiftDialogTitle">추가 근무 시간</h2></div><div class="formbody"><div id="shiftStaffRows"></div></div><div class="formactions"><button type="button" id="deleteShift" hidden>삭제</button><button type="button" id="cancelShift">취소</button><button class="savebtn" type="submit">저장</button></div></form></dialog><dialog class="modal" id="staffDialog"><form id="staffForm">
 <div class="formhead"><h2>알바생 등록</h2></div>
 <div class="formbody">
 <div class="field"><div class="name-color-heading"><label for="staffName">이름</label><input name="color" id="staffColor" type="color" value="#E98750" aria-label="달력 표시 색상 선택"></div><input id="staffName" name="name" type="text" placeholder="이름을 입력해 주세요" required maxlength="30"></div>
@@ -215,7 +517,7 @@ function staffTint(color){
 }
 const weekdays=['일','월','화','수','목','금','토'];
 const won=n=>'₩'+Math.round(n||0).toLocaleString('ko-KR');
-const save=()=>localStorage.setItem(key,JSON.stringify(data));
+const save=()=>{localStorage.setItem(key,JSON.stringify(data));window.dispatchEvent(new Event('payroll-local-save'))};
 const monthName=()=>`${data.year}년 ${data.month+1}월`;
 const monthPrefix=()=>`${data.year}-${String(data.month+1).padStart(2,'0')}`;
 function scheduledHours(person,dateKey,weekday){
@@ -289,6 +591,7 @@ function drawCalendar(){
  weekdays.forEach(day=>{const el=document.createElement('div');el.className='weekday';el.textContent=day;cal.appendChild(el)});
  data.staff.forEach((person,index)=>{const item=document.createElement('span'),dot=document.createElement('i'),name=document.createElement('span');item.className='legend-item';dot.className='legend-dot';dot.style.setProperty('--dot-color',person.color);name.textContent=person.name;item.append(dot,name);legend.appendChild(item)});
  const first=new Date(data.year,data.month,1).getDay(),count=new Date(data.year,data.month+1,0).getDate(),now=new Date();
+ document.querySelector('.dashboard-layout').style.setProperty('--weeks',Math.ceil((first+count)/7));
  for(let i=0;i<first;i++){const blank=document.createElement('div');blank.className='calday blank';cal.appendChild(blank)}
  for(let day=1;day<=count;day++){
   const cell=document.createElement('div'),dateKey=`${monthPrefix()}-${String(day).padStart(2,'0')}`,date=new Date(data.year,data.month,day),today=now.getFullYear()===data.year&&now.getMonth()===data.month&&now.getDate()===day;
@@ -298,7 +601,8 @@ function drawCalendar(){
    const reason=person.unavailable?.[dateKey]||'',hours=effectiveHours(person,dateKey,date.getDay());if(!reason&&hours<=0)return;
    const band=document.createElement('button');band.type='button';band.className='shift-band'+(reason?' is-unavailable':'');
    band.style.setProperty('--shift-bg',staffTint(person.color).background);band.style.setProperty('--shift-color',staffTint(person.color).foreground);
-   const label=reason?'근무 불가':durationLabel(hours*60);band.textContent=person.name+' · '+label;
+   const label=reason?'근무 불가':durationLabel(hours*60);band.textContent=person.name;
+   band.setAttribute('aria-label',person.name+' · '+label+' · 근무 기록 열기');
    band.title=person.name+' · '+(reason||label)+' · 근무 기록 열기';band.onclick=()=>openAttendanceDialog(day,person.id);shifts.appendChild(band)
   });cell.appendChild(shifts);cal.appendChild(cell)
  }
@@ -306,6 +610,19 @@ function drawCalendar(){
 const workersView=params.get('workers')==='1';
 const cautionView=params.get('cautions')==='1';
 if(!Array.isArray(data.cautions))data.cautions=[];
+function renderDashboardAside(){
+ const list=document.getElementById('todayWorkers'),now=new Date(),dateKey=localDateValue();list.replaceChildren();
+ const working=data.staff.filter(person=>effectiveHours(person,dateKey,now.getDay())>0);
+ if(!working.length){const empty=document.createElement('p');empty.className='dashboard-empty';empty.textContent='오늘 예정된 근무자가 없습니다.';list.append(empty);return}
+ working.forEach(person=>{
+  const row=document.createElement('div');row.className='today-worker';
+  const dot=document.createElement('i');dot.className='today-worker-dot';dot.style.backgroundColor=person.color;
+  const text=document.createElement('div'),name=document.createElement('strong'),time=document.createElement('small');
+  name.textContent=person.name;const shift=person.schedule?.[now.getDay()];
+  time.textContent=shift&&typeof shift==='object'&&!Object.prototype.hasOwnProperty.call(person.days||{},dateKey)?shift.start+' ~ '+shift.end:durationLabel(effectiveHours(person,dateKey,now.getDay())*60);
+  text.append(name,time);row.append(dot,text);list.append(row)
+ })
+}
 function renderHome(){
  document.getElementById('home').hidden=!!staffId||inventoryView||prepaidView;document.getElementById('detail').hidden=!staffId||inventoryView||prepaidView;document.getElementById('inventoryPage').hidden=!inventoryView;document.getElementById('prepaidPage').hidden=!prepaidView;document.getElementById('month').textContent=monthName();document.getElementById('today').textContent=new Intl.DateTimeFormat('ko-KR',{dateStyle:'full'}).format(new Date());drawCalendar();
  const list=document.getElementById('stafflist');list.innerHTML='';data.staff.forEach((person,index)=>{const b=document.createElement('div');b.className='staff';const open=document.createElement('button');open.type='button';open.className='staff-select';const avatar=document.createElement('span');avatar.className='avatar';avatar.textContent=person.name.slice(-1);avatar.style.setProperty('--staff-color',staffTint(person.color).foreground);avatar.style.setProperty('--staff-bg',staffTint(person.color).background);const info=document.createElement('span');info.className='staffinfo';const name=document.createElement('b');name.textContent=person.name;const meta=document.createElement('small');meta.textContent=(person.gender?person.gender+' · ':'')+'시급 '+Number(person.wage).toLocaleString()+'원';info.append(name,meta);open.append(avatar,info);open.onclick=()=>goDetail(person.id);const remove=document.createElement('button');remove.type='button';remove.className='x';remove.textContent='×';remove.title='알바생 삭제';remove.setAttribute('aria-label',person.name+' 삭제');remove.onclick=()=>{if(!window.confirm(person.name+'의 근무 기록과 급여 정보를 삭제할까요?'))return;data.staff=data.staff.filter(x=>x.id!==person.id);save();renderHome()};b.append(open,remove);list.appendChild(b)});
@@ -316,6 +633,7 @@ function renderHome(){
  if(workersView){['home','detail','inventoryPage','prepaidPage','noticePage'].forEach(id=>document.getElementById(id).hidden=true)}
  document.getElementById('cautionPage').hidden=!cautionView;
  if(cautionView){['home','detail','inventoryPage','prepaidPage','noticePage','staffPanel'].forEach(id=>document.getElementById(id).hidden=true);renderCautions()}
+ renderDashboardAside()
 }
 function renderDetail(){
  const person=data.staff.find(x=>x.id===staffId);if(!person){location.href=location.pathname;return}if(!person.unavailable||typeof person.unavailable!=='object')person.unavailable={};document.getElementById('tableTitle').textContent=person.name+' 근무 기록';document.getElementById('wage').value=person.wage;document.getElementById('detailWork').textContent='하는 일 · '+(person.duties||'등록된 업무 없음');
@@ -383,17 +701,55 @@ staffForm.addEventListener('submit',e=>{
  data.staff.push({id:Date.now(),name,gender,duties,wage,schedule,days:{},color:validStaffColor(color)?color:staffColors[data.staff.length%staffColors.length]});save();staffDialog.close();renderHome()
 });
 function localDateValue(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function deletePrepaidAccount(account){
+ let credential;try{credential=JSON.parse(localStorage.getItem('parttime-admin-credential-v1')||'null')}catch{}
+ if(!credential?.hash||sessionStorage.getItem('parttime-admin-session-v1')!==credential.hash){
+  alert('관리자 로그인 후 삭제할 수 있습니다.');return
+ }
+ if(!window.confirm(account.name+' 고객의 선결제 잔액과 충전·사용 내역을 모두 삭제할까요? 삭제 후 복구할 수 없습니다.'))return;
+ data.prepaid=data.prepaid.filter(item=>item.id!==account.id);save();renderPrepaid()
+}
+function printPrepaidAccount(account){
+ const sheet=document.getElementById('printSheet');sheet.replaceChildren();
+ const add=(tag,text,parent=sheet)=>{const el=document.createElement(tag);el.textContent=text;parent.append(el);return el};
+ add('h1',account.name+' 선결제 내역');
+ add('p','고객 구분 · '+(account.type==='company'?'업체':'개인'));
+ add('p','현재 잔액 · '+won(account.balance));
+ const table=document.createElement('table'),head=document.createElement('thead'),header=document.createElement('tr');
+ ['날짜','구분','금액','메모'].forEach(text=>add('th',text,header));head.append(header);table.append(head);
+ const body=document.createElement('tbody');
+ [...(account.transactions||[])].sort((a,b)=>String(a.date).localeCompare(String(b.date))||a.id-b.id).forEach(tx=>{
+  const row=document.createElement('tr');
+  [tx.date||'—',tx.kind==='charge'?'충전':'사용',(tx.kind==='charge'?'+':'−')+won(tx.amount),tx.memo||'—'].forEach(text=>add('td',text,row));
+  body.append(row)
+ });
+ table.append(body);sheet.append(table);
+ if(!account.transactions?.length)add('p','충전·사용 내역이 없습니다.');
+ const title=document.title;document.title=account.name+'_선결제내역';
+ window.addEventListener('afterprint',()=>{document.title=title},{once:true});window.print()
+}
 function renderPrepaid(){
- const list=document.getElementById('prepaidList');list.innerHTML='';const query=document.getElementById('prepaidSearch').value.trim().toLocaleLowerCase('ko-KR');const matches=data.prepaid.filter(account=>account.name.toLocaleLowerCase('ko-KR').includes(query)||(account.type==='company'?'업체':'개인').includes(query));
+ const list=document.getElementById('prepaidList');list.innerHTML='';const query=document.getElementById('prepaidSearch').value.trim().toLocaleLowerCase('ko-KR');const date=document.getElementById('prepaidSearchDate').value;
+ const registrationDate=account=>{
+  if(account.registeredDate)return account.registeredDate;
+  const id=Number(account.id);
+  if(!Number.isFinite(id)||id<946684800000||id>8640000000000000)return '';
+  const d=new Date(id);
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')
+ };
+ const matches=data.prepaid.filter(account=>{
+  const nameMatches=account.name.toLocaleLowerCase('ko-KR').includes(query)||(account.type==='company'?'업체':'개인').includes(query);
+  return nameMatches&&(!date||registrationDate(account)===date||(account.transactions||[]).some(tx=>tx.date===date))
+ });
  matches.forEach(account=>{const card=document.createElement('section');card.className='card prepaid-card';const head=document.createElement('div');head.className='prepaid-card-head';const who=document.createElement('div');who.className='prepaid-name';const type=document.createElement('span');type.className='prepaid-type';type.textContent=account.type==='company'?'업체':'개인';const name=document.createElement('b');name.textContent=account.name;who.append(type,name);const balance=document.createElement('div');balance.className='prepaid-balance';const balanceLabel=document.createElement('small');balanceLabel.textContent='사용 가능 잔액';const balanceValue=document.createElement('strong');balanceValue.textContent=won(account.balance);balance.append(balanceLabel,balanceValue);head.append(who,balance);
-  const actions=document.createElement('div');actions.className='prepaid-actions';const charge=document.createElement('button');charge.type='button';charge.textContent='＋ 충전';charge.onclick=()=>openPrepaidTransaction(account.id,'charge');const use=document.createElement('button');use.type='button';use.textContent='− 사용 기록';use.onclick=()=>openPrepaidTransaction(account.id,'use');actions.append(charge,use);
+  const actions=document.createElement('div');actions.className='prepaid-actions';const charge=document.createElement('button');charge.type='button';charge.dataset.prepaidAction='charge';charge.textContent='＋ 충전';charge.onclick=()=>openPrepaidTransaction(account.id,'charge');const use=document.createElement('button');use.type='button';use.dataset.prepaidAction='use';use.textContent='− 사용 기록';use.onclick=()=>openPrepaidTransaction(account.id,'use');const remove=document.createElement('button');remove.type='button';remove.textContent='고객 삭제';remove.className='notice-delete prepaid-delete';remove.onclick=()=>deletePrepaidAccount(account);const print=document.createElement('button');print.type='button';print.dataset.prepaidAction='print';print.textContent='PDF 출력';print.onclick=()=>printPrepaidAccount(account);actions.append(charge,use,print,remove);
   const history=document.createElement('details');history.className='prepaid-history';const summary=document.createElement('summary');summary.textContent=`충전·사용 내역 ${account.transactions.length}건`;history.appendChild(summary);const transactions=document.createElement('div');transactions.className='transaction-list';[...account.transactions].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id).forEach(tx=>{const row=document.createElement('div');row.className='transaction-row';const date=document.createElement('small');date.textContent=tx.date;const label=document.createElement('span');label.textContent=tx.kind==='charge'?'선결제 충전':'사용';const amount=document.createElement('b');amount.className=tx.kind==='charge'?'charge':'use';amount.textContent=(tx.kind==='charge'?'+':'−')+won(tx.amount);row.append(date,label,amount);if(tx.memo){const memo=document.createElement('small');memo.className='transaction-memo';memo.textContent=tx.memo;row.appendChild(memo)}transactions.appendChild(row)});if(!account.transactions.length){const empty=document.createElement('small');empty.textContent='아직 기록이 없습니다.';empty.style.color='var(--muted)';transactions.appendChild(empty)}history.appendChild(transactions);card.append(head,actions,history);list.appendChild(card)
  });
- document.getElementById('prepaidTotal').textContent=won(data.prepaid.reduce((sum,account)=>sum+(Number(account.balance)||0),0));document.getElementById('prepaidCount').textContent=data.prepaid.length+'명';if(!matches.length){const empty=document.createElement('div');empty.className='prepaid-empty';empty.textContent=query?'검색 결과가 없습니다. 업체명이나 이름을 다시 확인해 주세요.':'등록된 업체나 개인이 없습니다. 고객을 등록해 선결제 내역을 관리해 보세요.';list.appendChild(empty)}
+ document.getElementById('prepaidTotal').textContent=won(data.prepaid.reduce((sum,account)=>sum+(Number(account.balance)||0),0));document.getElementById('prepaidCount').textContent=data.prepaid.length+'명';if(!matches.length){const empty=document.createElement('div');empty.className='prepaid-empty';empty.textContent=(query||date)?'검색 조건에 맞는 고객이 없습니다. 이름이나 날짜를 확인해 주세요.':'등록된 업체나 개인이 없습니다. 고객을 등록해 선결제 내역을 관리해 보세요.';list.appendChild(empty)}
 }
 let activePrepaidId=null,activePrepaidKind='charge';function openPrepaidTransaction(id,kind){activePrepaidId=id;activePrepaidKind=kind;document.getElementById('transactionTitle').textContent=kind==='charge'?'선결제 충전 기록':'선결제 사용 기록';const form=document.getElementById('prepaidTransactionForm');form.reset();form.elements.date.value=localDateValue();document.getElementById('prepaidTransactionDialog').showModal()}
-document.getElementById('prepaidSearch').addEventListener('input',renderPrepaid);const accountDialog=document.getElementById('prepaidAccountDialog');document.getElementById('prepaidNav').onclick=()=>location.href='?prepaid=1';
-document.getElementById('prepaidAdd').onclick=()=>{const form=document.getElementById('prepaidAccountForm');form.reset();form.elements.date.value=localDateValue();accountDialog.showModal()};document.getElementById('cancelPrepaidAccount').onclick=()=>accountDialog.close();document.getElementById('prepaidAccountForm').addEventListener('submit',e=>{e.preventDefault();const form=new FormData(e.currentTarget),name=String(form.get('name')||'').trim(),kind=String(form.get('type')||'company'),amount=Math.max(0,Number(form.get('amount'))||0),date=String(form.get('date')||localDateValue()),memo=String(form.get('memo')||'').trim();if(!name)return;const account={id:Date.now(),name,type:kind,balance:amount,transactions:[]};if(amount>0)account.transactions.push({id:Date.now(),kind:'charge',amount,date,memo});data.prepaid.push(account);save();accountDialog.close();renderPrepaid()});
+document.getElementById('prepaidSearch').addEventListener('input',renderPrepaid);document.getElementById('prepaidSearchDate').addEventListener('change',renderPrepaid);document.getElementById('prepaidDateReset').onclick=()=>{document.getElementById('prepaidSearchDate').value='';renderPrepaid()};const accountDialog=document.getElementById('prepaidAccountDialog');document.getElementById('prepaidNav').onclick=()=>location.href='?prepaid=1';
+document.getElementById('prepaidAdd').onclick=()=>{const form=document.getElementById('prepaidAccountForm');form.reset();form.elements.date.value=localDateValue();accountDialog.showModal()};document.getElementById('cancelPrepaidAccount').onclick=()=>accountDialog.close();document.getElementById('prepaidAccountForm').addEventListener('submit',e=>{e.preventDefault();const form=new FormData(e.currentTarget),name=String(form.get('name')||'').trim(),kind=String(form.get('type')||'company'),amount=Math.max(0,Number(form.get('amount'))||0),date=String(form.get('date')||localDateValue()),memo=String(form.get('memo')||'').trim();if(!name)return;const account={id:Date.now(),name,type:kind,balance:amount,registeredDate:date,transactions:[]};if(amount>0)account.transactions.push({id:Date.now(),kind:'charge',amount,date,memo});data.prepaid.push(account);save();accountDialog.close();renderPrepaid()});
 const transactionDialog=document.getElementById('prepaidTransactionDialog');document.getElementById('cancelPrepaidTransaction').onclick=()=>transactionDialog.close();document.getElementById('prepaidTransactionForm').addEventListener('submit',e=>{e.preventDefault();const form=new FormData(e.currentTarget),amount=Math.floor(Number(form.get('amount'))||0),date=String(form.get('date')||localDateValue()),memo=String(form.get('memo')||'').trim(),account=data.prepaid.find(x=>x.id===activePrepaidId);if(!account||amount<=0)return;if(activePrepaidKind==='use'&&amount>account.balance){alert('사용 금액이 현재 잔액보다 큽니다.');return}account.balance+=activePrepaidKind==='charge'?amount:-amount;account.transactions.push({id:Date.now(),kind:activePrepaidKind,amount,date,memo});save();transactionDialog.close();renderPrepaid()});
 if(!Array.isArray(data.inventoryHistory))data.inventoryHistory=[];
 function inventoryDate(timestamp){
@@ -406,13 +762,39 @@ function recordInventory(item,previous,kind='update'){
 function updateInventoryQuantity(item,quantity){
  const previous=Number(item.quantity)||0;item.quantity=Math.max(0,Math.floor(Number(quantity)||0));recordInventory(item,previous);save();renderInventory()
 }
+const selectedInventoryIds=new Set();
+function inventoryVisibleItems(){
+ const selected=document.getElementById('inventoryFilterDate').value;
+ if(!selected)return data.inventory;
+ return data.inventory.filter(item=>{
+  const timestamp=item.updatedAt;
+  if(!Number.isFinite(timestamp))return false;
+  const d=new Date(timestamp);
+  if(Number.isNaN(d.getTime()))return false;
+  const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  return key===selected
+ })
+}
+function applyInventoryDateFilter(){selectedInventoryIds.clear();renderInventory()}
+document.getElementById('inventoryFilterDate').addEventListener('change',applyInventoryDateFilter);
+document.getElementById('inventoryDateReset').onclick=()=>{
+ document.getElementById('inventoryFilterDate').value='';applyInventoryDateFilter()
+};function updateInventorySelection(){
+ const count=selectedInventoryIds.size,all=document.getElementById('inventorySelectAll'),button=document.getElementById('inventoryDeleteSelected');
+ const visible=inventoryVisibleItems();all.disabled=!visible.length;all.checked=!!count&&count===visible.length;all.indeterminate=count>0&&count<visible.length;
+ button.disabled=!count;button.textContent=count?'선택 삭제 ('+count+')':'선택 삭제'
+}
 function renderInventory(){
  const list=document.getElementById('inventoryList');list.replaceChildren();let out=0;
- document.getElementById('inventoryDeleteAll').disabled=!data.inventory.length;
- data.inventory.forEach(item=>{
+ for(const id of selectedInventoryIds)if(!data.inventory.some(item=>item.id===id))selectedInventoryIds.delete(id);
+ const visible=inventoryVisibleItems();document.getElementById('inventoryFilterCount').textContent=visible.length+'개 표시';
+ visible.forEach(item=>{
   const quantity=Number(item.quantity)||0,status=quantity<=0?'품절':'정상';if(quantity<=0)out++;
   const row=document.createElement('div');row.className='inventory-item';const info=document.createElement('div');info.className='item-info';
-  const name=document.createElement('b');name.textContent=item.name;const updated=document.createElement('small');updated.className='inventory-item-updated';updated.textContent='마지막 확인 · '+inventoryDate(item.updatedAt);info.append(name);
+  const name=document.createElement('b');name.textContent=item.name;const updated=document.createElement('small');updated.className='inventory-item-updated';updated.textContent='마지막 확인 · '+inventoryDate(item.updatedAt);
+  const selection=document.createElement('label'),check=document.createElement('input');selection.className='inventory-select-label';check.type='checkbox';check.checked=selectedInventoryIds.has(item.id);check.setAttribute('aria-label',item.name+' 선택');
+  check.onchange=()=>{if(check.checked)selectedInventoryIds.add(item.id);else selectedInventoryIds.delete(item.id);updateInventorySelection()};
+  selection.append(check,name);info.append(selection);
   const badge=document.createElement('span');badge.className='stock-status out';badge.textContent='품절';
   const controls=document.createElement('div');controls.className='stock-controls';
   const minus=document.createElement('button');minus.type='button';minus.textContent='−';minus.disabled=quantity<=0;minus.setAttribute('aria-label',item.name+' 수량 감소');minus.onclick=()=>updateInventoryQuantity(item,quantity-1);
@@ -423,9 +805,19 @@ function renderInventory(){
   const remove=document.createElement('button');remove.type='button';remove.className='item-delete inventory-remove';remove.textContent='×';remove.title='삭제';remove.setAttribute('aria-label',item.name+' 삭제');remove.onclick=()=>{if(!confirm(item.name+' 상품을 삭제할까요?'))return;recordInventory(item,quantity,'delete');data.inventory=data.inventory.filter(x=>x.id!==item.id);save();renderInventory()};
   row.append(info,controls,remove,updated);list.append(row)
  });
+ updateInventorySelection();
  document.getElementById('itemCount').textContent=data.inventory.length+'개';document.getElementById('outCount').textContent=out+'개';
- if(!data.inventory.length){const empty=document.createElement('div');empty.className='inventory-empty';empty.textContent='등록된 상품이 없습니다. 상품을 추가해 재고를 관리해 보세요.';list.append(empty)}
+ if(!visible.length){const empty=document.createElement('div');empty.className='inventory-empty';empty.textContent=data.inventory.length?'선택한 날짜에 해당하는 상품이 없습니다.':'등록된 상품이 없습니다. 상품을 추가해 재고를 관리해 보세요.';list.append(empty)}
 }
+document.getElementById('inventorySelectAll').onchange=event=>{
+ selectedInventoryIds.clear();if(event.target.checked)inventoryVisibleItems().forEach(item=>selectedInventoryIds.add(item.id));renderInventory()
+};
+document.getElementById('inventoryDeleteSelected').onclick=()=>{
+ const selected=data.inventory.filter(item=>selectedInventoryIds.has(item.id));
+ if(!selected.length||!confirm('선택한 상품 '+selected.length+'개를 삭제할까요?'))return;
+ selected.forEach(item=>recordInventory(item,Number(item.quantity)||0,'delete'));
+ data.inventory=data.inventory.filter(item=>!selectedInventoryIds.has(item.id));selectedInventoryIds.clear();save();renderInventory()
+};
 let updatingInventoryId=null;
 function openInventoryUpdate(item){
  updatingInventoryId=item.id;document.getElementById('inventoryUpdateTitle').textContent=item.name+' 재고 업데이트';
@@ -436,11 +828,7 @@ document.getElementById('inventoryUpdateForm').onsubmit=event=>{
  event.preventDefault();const item=data.inventory.find(x=>x.id===updatingInventoryId);if(!item)return;
  updateInventoryQuantity(item,document.getElementById('inventoryUpdateQuantity').value);document.getElementById('inventoryUpdateDialog').close()
 };
-document.getElementById('inventoryDeleteAll').onclick=()=>{
- if(!data.inventory.length||!confirm('등록된 상품 '+data.inventory.length+'개를 모두 삭제할까요?'))return;
- data.inventory.forEach(item=>recordInventory(item,Number(item.quantity)||0,'delete'));
- data.inventory=[];save();renderInventory()
-};
+
 document.getElementById('inventoryNav').onclick=()=>location.href='?inventory=1';
 const inventoryDialog=document.getElementById('inventoryDialog');document.getElementById('inventoryAdd').onclick=()=>{document.getElementById('inventoryForm').reset();inventoryDialog.showModal()};document.getElementById('cancelInventory').onclick=()=>inventoryDialog.close();document.getElementById('inventoryForm').addEventListener('submit',e=>{e.preventDefault();const form=new FormData(e.currentTarget),name=String(form.get('name')||'').trim();if(!name)return;const item={id:Date.now(),name,quantity:Math.max(0,Math.floor(Number(form.get('quantity'))||0))};data.inventory.push(item);recordInventory(item,null,'add');save();inventoryDialog.close();renderInventory()});
 document.getElementById('prev').onclick=()=>{data.month--;if(data.month<0){data.month=11;data.year--}save();renderHome()};document.getElementById('next').onclick=()=>{data.month++;if(data.month>11){data.month=0;data.year++}save();renderHome()};
@@ -560,10 +948,265 @@ cautionForm.onsubmit=async event=>{
   alert('사진을 저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.');
  }finally{submit.disabled=false}
 };
+const activeMenu=staffId||workersView?'staffNav':inventoryView?'inventoryNav':prepaidView?'prepaidNav':cautionView?'cautionNav':null;
+if(activeMenu)document.getElementById(activeMenu).setAttribute('aria-current','page');
 resetNoticeForm();renderHome();renderNotice();updateClock();setInterval(updateClock,1000);
 
 let deferredInstallPrompt=null;const installButton=document.getElementById('installApp'),installHelpDialog=document.getElementById('installHelpDialog');window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstallPrompt=event});installButton.onclick=async()=>{if(deferredInstallPrompt){deferredInstallPrompt.prompt();const choice=await deferredInstallPrompt.userChoice;if(choice.outcome==='accepted')installButton.hidden=true;deferredInstallPrompt=null;return}const ua=navigator.userAgent,isIOS=/iPad|iPhone|iPod/.test(ua),isAndroid=/Android/.test(ua),help=document.getElementById('installHelpText');if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone){help.textContent='이미 앱으로 설치되어 있습니다. 홈 화면 또는 앱 목록에서 알바 급여 관리를 실행해 주세요.'}else if(isIOS){help.textContent='Safari에서 이 페이지를 연 뒤 공유 버튼을 누르고 “홈 화면에 추가”를 선택해 주세요.'}else if(isAndroid){help.textContent='Chrome 메뉴(⋮)에서 “앱 설치” 또는 “홈 화면에 추가”를 선택해 주세요.'}else{help.textContent='Chrome 또는 Edge에서 주소창 오른쪽의 설치 아이콘을 누르거나 브라우저 메뉴에서 “알바 급여 관리 설치”를 선택해 주세요.'}installHelpDialog.showModal()};document.getElementById('closeInstallHelp').onclick=()=>installHelpDialog.close();window.addEventListener('appinstalled',()=>{installButton.hidden=true});if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('./sw.js').catch(error=>console.warn('Offline app setup failed',error));
-</script></body></html>
+</script>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id);
+ const credentialKey='parttime-admin-credential-v1',sessionKey='parttime-admin-session-v1';
+ const screen=$('adminLogin'),form=$('adminLoginForm');
+ const password=$('adminPassword'),confirm=$('adminConfirm'),error=$('adminLoginError'),submit=$('adminSubmit');
+ const readCredential=()=>{try{return JSON.parse(localStorage.getItem(credentialKey)||'null')}catch{return null}};
+ const encode=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+ const decode=hex=>Uint8Array.from(hex.match(/.{2}/g)||[],v=>parseInt(v,16));
+ async function derive(value,salt){
+  const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(value),'PBKDF2',false,['deriveBits']);
+  return encode(new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:decode(salt),iterations:210000,hash:'SHA-256'},material,256)));
+ }
+ async function createRecovery(){
+  const code=encode(crypto.getRandomValues(new Uint8Array(16))).toUpperCase();
+  const salt=encode(crypto.getRandomValues(new Uint8Array(16)));
+  return {code:code.match(/.{1,4}/g).join('-'),recovery:{salt,hash:await derive(code,salt)}}
+ }
+ let pendingRecoveryHash=null;
+ function showNewRecovery(code,hash){
+  pendingRecoveryHash=hash;form.hidden=true;$('adminRecoveryForm').hidden=true;
+  $('adminNewRecoveryPanel').hidden=false;$('adminNewRecoveryValue').textContent=code;
+  $('adminLoginTitle').textContent='복구 코드 보관';$('adminLoginHelp').textContent='';
+  $('adminSaveRecovery').focus()
+ }
+ $('adminSaveRecovery').onclick=()=>{
+  const code=$('adminNewRecoveryValue').textContent;if(!code)return;
+  const url=URL.createObjectURL(new Blob(['관리자 비밀번호 복구 코드\n'+code+'\n'],{type:'text/plain;charset=utf-8'}));
+  const link=document.createElement('a');link.href=url;link.download='관리자-복구코드.txt';link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000)
+ };
+ $('adminRecoveryAcknowledged').onclick=()=>{
+  const credential=readCredential();
+  if(!pendingRecoveryHash||credential?.hash!==pendingRecoveryHash){screen.close();return}
+  localStorage.setItem(credentialKey,JSON.stringify({...credential,recoveryAcknowledged:true}));
+  sessionStorage.setItem(sessionKey,credential.hash);pendingRecoveryHash=null;
+  $('adminNewRecoveryValue').textContent='';$('adminNewRecoveryPanel').hidden=true;unlock()
+ };
+ function showError(message){error.textContent=message;error.hidden=!message}
+ let pendingAction=null;
+ function authorized(){const credential=readCredential();return !!credential?.hash&&sessionStorage.getItem(sessionKey)===credential.hash}
+ function updateMenu(){
+  document.documentElement.classList.toggle('admin-signed-in',authorized());
+  $('adminLoginButton').hidden=authorized();
+  $('adminSettingsButton').hidden=!authorized();
+ }
+ function unlock(){
+  screen.close();form.reset();showError('');updateMenu();
+  const action=pendingAction;pendingAction=null;
+  if(action?.isConnected)action.click();
+ }
+ function openLogin(action=null){
+  pendingAction=action;form.hidden=false;$('adminRecoveryForm').hidden=true;$('adminRecoveryForm').reset();form.reset();showError('');
+  pendingRecoveryHash=null;$('adminNewRecoveryPanel').hidden=true;$('adminNewRecoveryValue').textContent='';
+  const setup=!readCredential();
+  $('adminForgotPassword').hidden=setup;
+  $('adminLoginTitle').textContent=setup?'관리자 비밀번호 설정':'관리자 로그인';
+  $('adminLoginHelp').textContent=setup?'처음 사용하는 브라우저입니다. 8자 이상의 비밀번호를 설정해 주세요.':'관리자 비밀번호를 입력해 주세요.';
+  $('adminConfirmField').hidden=!setup;confirm.required=setup;confirm.disabled=!setup;
+  password.autocomplete=setup?'new-password':'current-password';
+  submit.textContent=setup?'설정하고 로그인':'로그인';
+  if(!screen.open)screen.showModal();
+  password.focus();
+ }
+ $('adminForgotPassword').onclick=()=>{
+  form.hidden=true;$('adminRecoveryForm').hidden=false;
+  $('adminLoginTitle').textContent='비밀번호 재설정';$('adminLoginHelp').textContent='복구 코드로 새 비밀번호를 설정합니다.';
+  $('adminRecoveryCode').focus()
+ };
+ $('adminRecoveryBack').onclick=()=>openLogin(pendingAction);
+ $('adminRecoveryForm').onsubmit=async event=>{
+  event.preventDefault();
+  const error=$('adminRecoveryError'),code=$('adminRecoveryCode').value.replace(/[-\s]/g,'').toUpperCase();
+  const next=$('adminRecoveryPassword').value,again=$('adminRecoveryConfirm').value,credential=readCredential();
+  const fail=message=>{error.textContent=message;error.hidden=false};error.hidden=true;
+  if(!crypto.subtle){fail('HTTPS 또는 localhost에서 사용해 주세요.');return}
+  if(!credential?.recovery){fail('이 브라우저에 발급된 복구 코드가 없습니다. 로그인 후 관리자 설정에서 발급해 주세요.');return}
+  if(next.length<8||next!==again){fail('새 비밀번호는 8자 이상이며 확인 입력과 일치해야 합니다.');return}
+  const button=event.currentTarget.querySelector('[type=submit]');button.disabled=true;
+  try{
+   const hash=await derive(code,credential.recovery.salt);
+   if(hash!==credential.recovery.hash){fail('복구 코드가 올바르지 않습니다.');return}
+   const salt=encode(crypto.getRandomValues(new Uint8Array(16))),newHash=await derive(next,salt);
+   if(readCredential()?.hash!==credential.hash){fail('설정이 변경되었습니다. 다시 시도해 주세요.');return}
+   localStorage.setItem(credentialKey,JSON.stringify({salt,hash:newHash}));sessionStorage.removeItem(sessionKey);
+   openLogin(pendingAction);$('adminLoginHelp').textContent='비밀번호가 재설정되었습니다. 새 비밀번호로 로그인해 주세요.'
+  }catch{fail('비밀번호를 재설정하지 못했습니다.')}
+  finally{button.disabled=false}
+ };
+ function restore(){
+  updateMenu();
+  const protectedPage=['staff','workers','notices'].some(k=>new URLSearchParams(location.search).has(k));
+  if(protectedPage&&!authorized())location.replace('./index.html');
+ }
+ form.addEventListener('submit',async event=>{
+  event.preventDefault();showError('');
+  if(!window.crypto?.subtle){showError('보안 기능을 사용할 수 없습니다. HTTPS 또는 localhost에서 열어 주세요.');return}
+  const credential=readCredential(),value=password.value;
+  if(value.length<8){showError('비밀번호는 8자 이상이어야 합니다.');return}
+  if(!credential&&value!==confirm.value){showError('비밀번호 확인이 일치하지 않습니다.');return}
+  submit.disabled=true;
+  try{
+   if(!credential){
+    const salt=encode(crypto.getRandomValues(new Uint8Array(16))),hash=await derive(value,salt);
+    const generated=await createRecovery();
+    if(readCredential()){openLogin();showError('이미 비밀번호가 설정되었습니다. 다시 로그인해 주세요.');return}
+    localStorage.setItem(credentialKey,JSON.stringify({salt,hash,recovery:generated.recovery,recoveryAcknowledged:false}));
+    showNewRecovery(generated.code,hash);return
+   }else{
+    const hash=await derive(value,credential.salt);
+    if(hash!==credential.hash){showError('비밀번호가 올바르지 않습니다.');return}
+    if(!credential.recovery||credential.recoveryAcknowledged===false){
+     const generated=await createRecovery();
+     if(readCredential()?.hash!==hash){showError('설정이 변경되었습니다. 다시 로그인해 주세요.');return}
+     localStorage.setItem(credentialKey,JSON.stringify({...credential,recovery:generated.recovery,recoveryAcknowledged:false}));
+     showNewRecovery(generated.code,hash);return
+    }
+    if(readCredential()?.hash!==hash){showError('설정이 변경되었습니다. 다시 로그인해 주세요.');return}
+    sessionStorage.setItem(sessionKey,hash);
+   }
+   unlock();
+  }catch{showError('로그인 정보를 저장하거나 확인할 수 없습니다. 브라우저 저장소 설정을 확인해 주세요.')}
+  finally{submit.disabled=false}
+ });
+ $('adminLoginButton').addEventListener('click',()=>openLogin());
+ $('adminCancel').addEventListener('click',()=>screen.close());
+ screen.addEventListener('close',()=>{pendingAction=null;pendingRecoveryHash=null;$('adminNewRecoveryValue').textContent='';$('adminNewRecoveryPanel').hidden=true;form.reset();$('adminRecoveryForm').reset();showError('')});
+ const settings=$('adminSettings'),settingsForm=$('adminSettingsForm');
+ const currentPassword=$('adminCurrentPassword'),newPassword=$('adminNewPassword'),newConfirm=$('adminNewConfirm');
+ let settingsMode=null;
+ function settingsError(message){
+  $('adminSettingsError').textContent=message;$('adminSettingsError').hidden=!message;
+ }
+ function settingsMenu(){
+  settingsMode=null;settingsForm.reset();settingsError('');
+  $('adminRecoveryDisplay').hidden=true;$('adminRecoveryValue').textContent='';
+  $('adminSettingsMenu').hidden=false;settingsForm.hidden=true;
+  $('adminSettingsTitle').textContent='관리자 설정';
+  $('adminSettingsClose').hidden=false;
+ }
+ function openSettingsForm(mode){
+  if(!authorized())return;
+  settingsMode=mode;settingsForm.reset();settingsError('');
+  const changing=mode==='change',verifying=mode==='verify',issuing=mode==='recovery';
+  $('adminSettingsTitle').textContent=issuing?'복구 코드 발급':verifying?'비밀번호 확인':changing?'비밀번호 재설정':'비밀번호 삭제';
+  $('adminSettingsHelp').textContent=issuing?'현재 비밀번호를 확인하면 새 복구 코드가 발급됩니다. 기존 코드는 무효가 됩니다.':verifying?'현재 비밀번호를 입력해 확인해 주세요.':changing?'현재 비밀번호와 새 비밀번호를 입력해 주세요.':'비밀번호를 삭제하면 로그아웃됩니다. 이후 이 브라우저에서 방문자가 새 비밀번호를 설정할 수 있습니다.';
+  $('adminNewFields').hidden=!changing;newPassword.disabled=newConfirm.disabled=!changing;
+  newPassword.required=newConfirm.required=changing;
+  $('adminSettingsSubmit').textContent=issuing?'코드 발급':verifying?'확인하기':changing?'재설정하기':'비밀번호 삭제 확인';
+  $('adminSettingsMenu').hidden=true;settingsForm.hidden=false;$('adminSettingsClose').hidden=true;
+  currentPassword.focus();
+ }
+ $('adminSettingsButton').addEventListener('click',()=>{
+  if(!authorized())return;settingsMenu();settings.showModal();
+ });
+ $('adminChangePassword').addEventListener('click',()=>openSettingsForm('change'));
+ $('adminVerifyPassword').addEventListener('click',()=>openSettingsForm('verify'));
+ $('adminIssueRecovery').addEventListener('click',()=>openSettingsForm('recovery'));
+ $('adminDeletePassword').addEventListener('click',()=>openSettingsForm('delete'));
+ $('adminSettingsBack').addEventListener('click',settingsMenu);
+ $('adminSettingsClose').addEventListener('click',()=>settings.close());
+ settings.addEventListener('close',settingsMenu);
+ settingsForm.addEventListener('submit',async event=>{
+  event.preventDefault();settingsError('');
+  if(!authorized()||!settingsMode){settings.close();restore();return}
+  if(!window.crypto?.subtle){settingsError('HTTPS 또는 localhost에서 사용해 주세요.');return}
+  const mode=settingsMode,credential=readCredential(),current=currentPassword.value,next=newPassword.value;
+  if(mode==='change'&&(next.length<8||next!==newConfirm.value)){
+   settingsError('새 비밀번호는 8자 이상이어야 하며 확인 입력이 일치해야 합니다.');return
+  }
+  const button=$('adminSettingsSubmit');button.disabled=true;
+  try{
+   const hash=await derive(current,credential.salt);
+   if(hash!==credential.hash){settingsError('현재 비밀번호가 올바르지 않습니다.');return}
+   if(mode==='recovery'){
+    const code=encode(crypto.getRandomValues(new Uint8Array(16))).toUpperCase();
+    const salt=encode(crypto.getRandomValues(new Uint8Array(16))),recovery={salt,hash:await derive(code,salt)};
+    if(!authorized()||readCredential()?.hash!==credential.hash){settingsError('관리자 세션이 변경되었습니다.');return}
+    localStorage.setItem(credentialKey,JSON.stringify({...credential,recovery,recoveryAcknowledged:true}));
+    settingsMenu();$('adminSettingsTitle').textContent='복구 코드 발급 완료';
+    $('adminSettingsMenu').hidden=true;$('adminRecoveryDisplay').hidden=false;
+    $('adminRecoveryValue').textContent=code.match(/.{1,4}/g).join('-');return
+   }
+   if(mode==='verify'){
+    if(!authorized()||readCredential()?.hash!==credential.hash){settingsError('관리자 세션이 변경되었습니다. 다시 로그인해 주세요.');return}
+    settingsMenu();$('adminSettingsTitle').textContent='비밀번호가 확인되었습니다';return
+   }
+   let replacement=null;
+   if(mode==='change'){
+    const salt=encode(crypto.getRandomValues(new Uint8Array(16)));
+    replacement={salt,hash:await derive(next,salt),...(credential.recovery?{recovery:credential.recovery,recoveryAcknowledged:credential.recoveryAcknowledged!==false}:{})};
+   }
+   if(!authorized()||readCredential()?.hash!==credential.hash){settingsError('관리자 세션이 변경되었습니다. 다시 로그인해 주세요.');return}
+   if(replacement){
+    localStorage.setItem(credentialKey,JSON.stringify(replacement));
+    sessionStorage.setItem(sessionKey,replacement.hash);
+    settingsMenu();$('adminSettingsTitle').textContent='비밀번호가 변경되었습니다';
+   }else{
+    localStorage.removeItem(credentialKey);sessionStorage.removeItem(sessionKey);
+    settings.close();logout();
+   }
+  }catch{settingsError('비밀번호를 처리하지 못했습니다. 브라우저 설정을 확인해 주세요.')}
+  finally{button.disabled=false}
+ });
+ function logout(){
+  sessionStorage.removeItem(sessionKey);
+  document.querySelectorAll('dialog[open]').forEach(dialog=>dialog.close());
+  if(['staff','workers','notices'].some(k=>new URLSearchParams(location.search).has(k))){
+   location.href='./index.html';return;
+  }
+  updateMenu();
+ }
+ $('adminLogout').addEventListener('click',logout);
+ function publicCalendar(){
+  return !['staff','workers','inventory','prepaid','notices','cautions'].some(k=>new URLSearchParams(location.search).has(k))
+   && !document.getElementById('home').hidden;
+ }
+ function publicCalendarDialog(target){
+  return publicCalendar()&&!!target.closest('#shiftDialog[open],#attendanceDialog[open]');
+ }
+ function publicInventory(target){
+  return new URLSearchParams(location.search).get('inventory')==='1'
+   &&!document.getElementById('inventoryPage').hidden
+   &&!!target.closest('#inventoryPage,#inventoryDialog[open],#inventoryUpdateDialog[open]');
+ }
+ function publicCaution(target){
+  return new URLSearchParams(location.search).get('cautions')==='1'
+   &&!document.getElementById('cautionPage').hidden
+   &&!!target.closest('#cautionPage,#cautionReadDialog[open]');
+ } function publicPrepaid(target){
+  return new URLSearchParams(location.search).get('prepaid')==='1'
+   &&!document.getElementById('prepaidPage').hidden
+   &&!!target.closest('#prepaidAdd,#prepaidDateReset,[data-prepaid-action],#prepaidAccountDialog[open],#prepaidTransactionDialog[open]');
+ }
+ document.addEventListener('click',event=>{
+  if(authorized()||screen.contains(event.target))return;
+  const control=event.target.closest('button,a');
+  if(!control||control.matches('#adminLoginButton,#adminSettingsButton,#adminLogout,#installApp,#inventoryNav,#prepaidNav,#cautionNav,#cloudSyncNav,#prev,#next,.logo')||control.closest('#cloudSyncDialog[open]'))return;
+  if(publicInventory(control)||publicPrepaid(control)||publicCaution(control))return;
+  if(publicCalendarDialog(control))return;
+  if(publicCalendar()&&control.matches('#calendar .calday-number,#calendar .shift-band'))return;
+  event.preventDefault();event.stopImmediatePropagation();openLogin(control);
+ },true);
+ document.addEventListener('submit',event=>{
+  if(!authorized()&&!screen.contains(event.target)&&!event.target.closest('#cloudSyncDialog[open]')&&!publicCalendarDialog(event.target)&&!publicInventory(event.target)&&!publicPrepaid(event.target)&&!publicCaution(event.target)){
+   event.preventDefault();event.stopImmediatePropagation();openLogin()
+  }
+ },true);
+ window.addEventListener('pageshow',restore);
+ window.addEventListener('storage',event=>{if(event.key===credentialKey||event.key===null)restore()});
+ restore();
+})();
+</script><script src="./cloud-sync.js" defer></script></body></html>
 
 
 
